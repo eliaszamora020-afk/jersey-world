@@ -6,7 +6,7 @@ import { getProduct, products, totalStock, TYPE_LABEL } from "@/data/products";
 import { formatPrice } from "@/lib/format";
 import { Breadcrumbs, type Crumb } from "@/components/Breadcrumbs";
 import { BuyBox } from "@/components/product/BuyBox";
-import { Gallery } from "@/components/product/Gallery";
+import { ProductMedia } from "@/components/product/ProductMedia";
 import { ProductDetails } from "@/components/product/ProductDetails";
 import { RelatedProducts } from "@/components/product/RelatedProducts";
 
@@ -81,7 +81,7 @@ async function ProductDetail({ params }: { params: PageProps<"/producto/[slug]">
 
         <div className="mt-5 grid gap-8 md:mt-8 md:grid-cols-[1.15fr_1fr] md:gap-14">
           <div className="-mx-5 md:mx-0">
-            <Gallery views={views} color={product.color} />
+            <ProductMedia product={product} views={views} versions={products.filter((p) => p.team === product.team)} />
           </div>
 
           <div>

@@ -50,7 +50,6 @@ export function Gallery({ views, color }: { views: View[]; color: string }) {
               </button>
             </li>
           ))}
-          {/* Etapa 4: aquí entra el visor 3D como una vista más */}
         </ul>
 
         <span aria-hidden className="pointer-events-none absolute right-3 top-3 flex items-center gap-1.5 rounded-full bg-ink/70 px-3 py-1.5 text-xs text-chalk/80 backdrop-blur">
