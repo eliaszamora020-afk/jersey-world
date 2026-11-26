@@ -7,13 +7,20 @@
   --color-chalk: #f4efe6;
   --color-muted: #a39a8e;
   --color-gold: #f3c13a;
-  --color-gold-deep: #c99a1c;
   --color-whatsapp: #25d366;
 
   --font-display: var(--font-big-shoulders);
   --font-sans: var(--font-barlow);
 
   --ease-athletic: cubic-bezier(0.2, 0.9, 0.1, 1);
+
+  --animate-rise: rise 0.7s var(--ease-athletic) both;
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+  }
 }
 
 html {

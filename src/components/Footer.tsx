@@ -18,7 +18,7 @@ export function Footer() {
         </nav>
       </div>
       <p className="border-t border-line px-5 py-5 text-center text-xs text-muted md:px-10">
-        © {new Date().getFullYear()} {store.name}. Precios en Lempiras (L).
+        © {store.name}. Precios en Lempiras (L).
       </p>
     </footer>
   );

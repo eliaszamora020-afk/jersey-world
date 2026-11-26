@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { store } from "@/config/store";
@@ -21,7 +22,15 @@ export async function generateMetadata({ params }: PageProps<"/producto/[slug]">
   };
 }
 
-export default async function ProductoPage({ params }: PageProps<"/producto/[slug]">) {
+export default function ProductoPage({ params }: PageProps<"/producto/[slug]">) {
+  return (
+    <Suspense fallback={<div className="min-h-dvh" />}>
+      <ProductDetail params={params} />
+    </Suspense>
+  );
+}
+
+async function ProductDetail({ params }: { params: PageProps<"/producto/[slug]">["params"] }) {
   const product = getProduct((await params).slug);
   if (!product) notFound();
 
@@ -59,7 +68,7 @@ export default async function ProductoPage({ params }: PageProps<"/producto/[slu
             className="relative aspect-[4/5] bg-ink-2"
             style={{ backgroundImage: `radial-gradient(60% 50% at 50% 45%, ${product.color}40, transparent 70%)` }}
           >
-            <Image src={v.src} alt={v.alt} fill priority={i === 0} sizes="(min-width: 768px) 55vw, 100vw" className="object-contain p-8" />
+            <Image src={v.src} alt={v.alt} fill preload={i === 0} sizes="(min-width: 768px) 55vw, 100vw" className="object-contain p-8" />
           </div>
         ))}
       </div>
