@@ -17,6 +17,8 @@
   --animate-rise: rise 0.7s var(--ease-athletic) both;
   --animate-sheet: sheet 0.35s var(--ease-athletic) both;
   --animate-fade: fade 0.25s ease-out both;
+  --animate-drawer: drawer 0.35s var(--ease-athletic) both;
+  --animate-pop: pop 0.35s var(--ease-athletic) both;
   @keyframes rise {
     from {
       opacity: 0;
@@ -31,6 +33,16 @@
   @keyframes fade {
     from {
       opacity: 0;
+    }
+  }
+  @keyframes drawer {
+    from {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes pop {
+    from {
+      transform: scale(0.4);
     }
   }
 }

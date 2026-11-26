@@ -4,6 +4,8 @@ import { store } from "@/config/store";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
+import { CartDrawer } from "@/components/cart/CartDrawer";
+import { StoreHydrator } from "@/store/hydration";
 import "./globals.css";
 
 const display = Big_Shoulders({
@@ -44,6 +46,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </main>
         <Footer />
         <WhatsAppButton />
+        <CartDrawer />
+        <StoreHydrator />
       </body>
     </html>
   );

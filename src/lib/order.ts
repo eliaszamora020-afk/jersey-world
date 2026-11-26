@@ -1,0 +1,71 @@
+import type { Department } from "@/data/honduras";
+import type { Size } from "@/data/products";
+import { shippingCost } from "@/config/shipping";
+import { store } from "@/config/store";
+import { type ResolvedLine, subtotalOf } from "./cart";
+import { formatPrice } from "./format";
+import type { PaymentMethodId } from "./payments";
+
+export type Customer = {
+  name: string;
+  phone: string;
+  department: Department | "";
+  city: string;
+  address: string;
+  notes: string;
+};
+
+export const EMPTY_CUSTOMER: Customer = { name: "", phone: "", department: "", city: "", address: "", notes: "" };
+
+export type Order = {
+  id: string;
+  createdAt: string;
+  lines: { slug: string; name: string; size: Size; qty: number; price: number }[];
+  customer: Customer;
+  subtotal: number;
+  shipping: number;
+  total: number;
+  payment: PaymentMethodId;
+};
+
+/** JW-4F7K: corto para dictarlo por teléfono, sin letras que se confunden (0/O, 1/I). */
+function orderId() {
+  const alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+  const bytes = crypto.getRandomValues(new Uint8Array(4));
+  return `JW-${Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("")}`;
+}
+
+export function buildOrder(lines: ResolvedLine[], customer: Customer, payment: PaymentMethodId): Order {
+  const subtotal = subtotalOf(lines);
+  const shipping = shippingCost(subtotal, customer.department);
+  return {
+    id: orderId(),
+    createdAt: new Date().toISOString(),
+    lines: lines.map((l) => ({ slug: l.product.slug, name: l.product.name, size: l.size, qty: l.qty, price: l.product.price })),
+    customer,
+    subtotal,
+    shipping,
+    total: subtotal + shipping,
+    payment,
+  };
+}
+
+/** Texto del pedido para WhatsApp (los *asteriscos* salen en negrita). */
+export function orderMessage(order: Order, paymentLine: string) {
+  const c = order.customer;
+  return [
+    `¡Hola ${store.name}! Quiero confirmar mi pedido *${order.id}*`,
+    "",
+    ...order.lines.map((l) => `• ${l.name} — Talla ${l.size} × ${l.qty} — ${formatPrice(l.price * l.qty)}`),
+    "",
+    `Subtotal: ${formatPrice(order.subtotal)}`,
+    `Envío (${c.department}): ${order.shipping ? formatPrice(order.shipping) : "Gratis"}`,
+    `*Total: ${formatPrice(order.total)}*`,
+    "",
+    `Pago: ${paymentLine}`,
+    `Nombre: ${c.name}`,
+    `Teléfono: ${c.phone}`,
+    `Dirección: ${c.address}, ${c.city}, ${c.department}`,
+    ...(c.notes ? [`Notas: ${c.notes}`] : []),
+  ].join("\n");
+}

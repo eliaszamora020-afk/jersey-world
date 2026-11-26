@@ -4,17 +4,23 @@ import { useEffect, useRef, useState } from "react";
 import { type Product, type Size, SIZES } from "@/data/products";
 import { formatPrice } from "@/lib/format";
 import { productInquiry } from "@/lib/whatsapp";
+import { maxQty, useCart } from "@/store/cart";
 import { SizeGuide } from "./SizeGuide";
 
 const LOW_STOCK = 3;
 
-/** Selector de talla, stock honesto y botón de pedido (+ barra fija en celular). */
+type Notice = "missing-size" | "maxed" | null;
+
+/** Selector de talla, stock honesto y botones de compra (+ barra fija en celular). */
 export function BuyBox({ product }: { product: Product }) {
   const [size, setSize] = useState<Size | null>(null);
-  const [missingSize, setMissingSize] = useState(false);
+  const [notice, setNotice] = useState<Notice>(null);
   const [ctaVisible, setCtaVisible] = useState(true);
   const sizesRef = useRef<HTMLFieldSetElement>(null);
-  const ctaRef = useRef<HTMLAnchorElement>(null);
+  const ctaRef = useRef<HTMLButtonElement>(null);
+  const add = useCart((s) => s.add);
+  const openDrawer = useCart((s) => s.openDrawer);
+  const inCart = useCart((s) => (size ? (s.lines.find((l) => l.slug === product.slug && l.size === size)?.qty ?? 0) : 0));
 
   // La barra fija aparece solo cuando el botón principal quedó arriba, fuera de pantalla
   // (se revisa en cada scroll: un deslizón rápido puede saltarse el botón por completo)
@@ -27,13 +33,30 @@ export function BuyBox({ product }: { product: Product }) {
     return () => window.removeEventListener("scroll", check);
   }, []);
 
-  const href = size ? productInquiry(product.name, size) : undefined;
   const askForSize = () => {
-    setMissingSize(true);
+    setNotice("missing-size");
     sizesRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
     sizesRef.current?.querySelector<HTMLInputElement>("input:not(:disabled)")?.focus({ preventScroll: true });
   };
+
+  const addToCart = () => {
+    if (!size) return askForSize();
+    if (inCart >= maxQty(product.slug, size)) return setNotice("maxed");
+    add(product.slug, size);
+    openDrawer();
+  };
+
   const left = size ? product.stock[size] : null;
+  const help =
+    notice === "missing-size"
+      ? "Elige tu talla para continuar."
+      : notice === "maxed"
+        ? `Ya tienes en tu carrito todas las unidades disponibles en talla ${size}.`
+        : left === null
+          ? "El punto dorado marca las tallas con pocas unidades."
+          : left <= LOW_STOCK
+            ? `¡Quedan solo ${left} en talla ${size}!`
+            : `Talla ${size} disponible.`;
 
   return (
     <div className="mt-8">
@@ -56,7 +79,7 @@ export function BuyBox({ product }: { product: Product }) {
                   checked={size === s}
                   onChange={() => {
                     setSize(s);
-                    setMissingSize(false);
+                    setNotice(null);
                   }}
                   className="peer sr-only"
                 />
@@ -73,30 +96,26 @@ export function BuyBox({ product }: { product: Product }) {
         </div>
       </fieldset>
 
-      <p id="talla-ayuda" className={`mt-3 min-h-5 text-sm ${missingSize ? "text-gold" : "text-muted"}`} aria-live="polite">
-        {missingSize && "Elige tu talla para hacer el pedido."}
-        {!missingSize && left === null && "El punto dorado marca las tallas con pocas unidades."}
-        {!missingSize && left !== null && left <= LOW_STOCK && `¡Quedan solo ${left} en talla ${size}!`}
-        {!missingSize && left !== null && left > LOW_STOCK && `Talla ${size} disponible.`}
+      <p id="talla-ayuda" className={`mt-3 min-h-5 text-sm ${notice ? "text-gold" : "text-muted"}`} aria-live="polite">
+        {help}
       </p>
 
-      <a
+      <button
         ref={ctaRef}
-        href={href}
+        type="button"
+        onClick={addToCart}
+        className="mt-4 flex h-14 w-full items-center justify-center gap-3 bg-gold font-display text-lg font-black uppercase tracking-wider text-ink transition-colors hover:bg-chalk"
+      >
+        {size ? `Agregar talla ${size} al carrito` : "Agregar al carrito"}
+      </button>
+      <a
+        href={productInquiry(product.name, size ?? undefined)}
         target="_blank"
         rel="noopener noreferrer"
-        onClick={(e) => {
-          if (!size) {
-            e.preventDefault();
-            askForSize();
-          }
-        }}
-        role={href ? undefined : "button"}
-        tabIndex={0}
-        className="mt-4 flex h-14 cursor-pointer items-center justify-center gap-3 bg-gold font-display text-lg font-black uppercase tracking-wider text-ink transition-colors hover:bg-chalk"
+        className="mt-2 flex h-12 items-center justify-center gap-2 border border-chalk/25 font-display text-base font-extrabold uppercase tracking-wider transition-colors hover:border-whatsapp hover:text-whatsapp"
       >
         <WhatsIcon />
-        {size ? `Pedir talla ${size} por WhatsApp` : "Pedir por WhatsApp"}
+        Preguntar por WhatsApp
       </a>
       <p className="mt-3 text-sm text-muted">Envío a todo Honduras · Cambio de talla en 7 días</p>
 
@@ -116,26 +135,14 @@ export function BuyBox({ product }: { product: Product }) {
             {size && <span className="text-muted"> · Talla {size}</span>}
           </p>
         </div>
-        {href ? (
-          <a
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            tabIndex={ctaVisible ? -1 : 0}
-            className="flex h-12 items-center bg-gold px-5 font-display text-base font-black uppercase tracking-wider text-ink"
-          >
-            Pedir
-          </a>
-        ) : (
-          <button
-            type="button"
-            onClick={askForSize}
-            tabIndex={ctaVisible ? -1 : 0}
-            className="h-12 bg-gold px-5 font-display text-base font-black uppercase tracking-wider text-ink"
-          >
-            Elegir talla
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={addToCart}
+          tabIndex={ctaVisible ? -1 : 0}
+          className="h-12 bg-gold px-5 font-display text-base font-black uppercase tracking-wider text-ink"
+        >
+          {size ? "Agregar" : "Elegir talla"}
+        </button>
       </div>
     </div>
   );
@@ -143,7 +150,7 @@ export function BuyBox({ product }: { product: Product }) {
 
 function WhatsIcon() {
   return (
-    <svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+    <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
       <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z" />
     </svg>
   );
