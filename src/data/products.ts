@@ -4,7 +4,7 @@
 // confirmar la licencia de escudos y marcas que aparecen en las fotos.
 
 export type JerseyType = "local" | "visita" | "alterna" | "especial" | "retro";
-export type Size = "S" | "M" | "L" | "XL" | "XXL";
+export type Size = "S" | "M" | "L" | "XL";
 
 export type Product = {
   slug: string;
@@ -22,7 +22,7 @@ export type Product = {
   badge?: "Nuevo" | "Más vendido" | "Últimas unidades";
 };
 
-export const SIZES: Size[] = ["S", "M", "L", "XL", "XXL"];
+export const SIZES: Size[] = ["S", "M", "L", "XL"];
 
 export const TYPE_LABEL: Record<JerseyType, string> = {
   local: "Local",
@@ -43,7 +43,7 @@ export const products: Product[] = [
     season: "24/25",
     type: "local",
     price: 1150,
-    stock: { S: 4, M: 8, L: 6, XL: 3, XXL: 1 },
+    stock: { S: 4, M: 8, L: 6, XL: 3 },
     images: { front: img("azulgrana-local") },
     color: "#a3123a",
     badge: "Más vendido",
@@ -56,7 +56,7 @@ export const products: Product[] = [
     season: "24/25",
     type: "local",
     price: 1150,
-    stock: { S: 3, M: 7, L: 7, XL: 4, XXL: 2 },
+    stock: { S: 3, M: 7, L: 7, XL: 4 },
     images: { front: img("merengue-local") },
     color: "#e9e4da",
   },
@@ -68,7 +68,7 @@ export const products: Product[] = [
     season: "2026",
     type: "especial",
     price: 1450,
-    stock: { S: 1, M: 2, L: 2, XL: 1, XXL: 0 },
+    stock: { S: 1, M: 2, L: 2, XL: 1 },
     images: { front: img("albiceleste-especial"), back: img("albiceleste-especial-espalda") },
     color: "#7fb6e6",
     badge: "Últimas unidades",
@@ -81,7 +81,7 @@ export const products: Product[] = [
     season: "24/25",
     type: "alterna",
     price: 1250,
-    stock: { S: 2, M: 5, L: 5, XL: 2, XXL: 1 },
+    stock: { S: 2, M: 5, L: 5, XL: 2 },
     images: { front: img("azulgrana-alterna-negra") },
     color: "#5b2bb0",
     badge: "Nuevo",
@@ -94,7 +94,7 @@ export const products: Product[] = [
     season: "24/25",
     type: "alterna",
     price: 1250,
-    stock: { S: 3, M: 4, L: 4, XL: 2, XXL: 0 },
+    stock: { S: 3, M: 4, L: 4, XL: 2 },
     images: { front: img("merengue-alterna-rosa") },
     color: "#b8235a",
     badge: "Nuevo",
@@ -107,7 +107,7 @@ export const products: Product[] = [
     season: "24/25",
     type: "visita",
     price: 1150,
-    stock: { S: 2, M: 6, L: 5, XL: 3, XXL: 1 },
+    stock: { S: 2, M: 6, L: 5, XL: 3 },
     images: { front: img("azulgrana-visita-aqua") },
     color: "#2fc4b2",
   },
@@ -119,7 +119,7 @@ export const products: Product[] = [
     season: "24/25",
     type: "alterna",
     price: 1250,
-    stock: { S: 0, M: 3, L: 4, XL: 2, XXL: 1 },
+    stock: { S: 0, M: 3, L: 4, XL: 2 },
     images: { front: img("merengue-alterna-verde") },
     color: "#1f5a4c",
   },

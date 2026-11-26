@@ -1,0 +1,150 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { type Product, type Size, SIZES } from "@/data/products";
+import { formatPrice } from "@/lib/format";
+import { productInquiry } from "@/lib/whatsapp";
+import { SizeGuide } from "./SizeGuide";
+
+const LOW_STOCK = 3;
+
+/** Selector de talla, stock honesto y botón de pedido (+ barra fija en celular). */
+export function BuyBox({ product }: { product: Product }) {
+  const [size, setSize] = useState<Size | null>(null);
+  const [missingSize, setMissingSize] = useState(false);
+  const [ctaVisible, setCtaVisible] = useState(true);
+  const sizesRef = useRef<HTMLFieldSetElement>(null);
+  const ctaRef = useRef<HTMLAnchorElement>(null);
+
+  // La barra fija aparece solo cuando el botón principal quedó arriba, fuera de pantalla
+  // (se revisa en cada scroll: un deslizón rápido puede saltarse el botón por completo)
+  useEffect(() => {
+    const check = () => {
+      const el = ctaRef.current;
+      if (el) setCtaVisible(el.getBoundingClientRect().bottom > 64);
+    };
+    window.addEventListener("scroll", check, { passive: true });
+    return () => window.removeEventListener("scroll", check);
+  }, []);
+
+  const href = size ? productInquiry(product.name, size) : undefined;
+  const askForSize = () => {
+    setMissingSize(true);
+    sizesRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    sizesRef.current?.querySelector<HTMLInputElement>("input:not(:disabled)")?.focus({ preventScroll: true });
+  };
+  const left = size ? product.stock[size] : null;
+
+  return (
+    <div className="mt-8">
+      <fieldset ref={sizesRef} aria-describedby="talla-ayuda">
+        <legend className="sr-only">Talla</legend>
+        <div className="flex items-center justify-between">
+          <span aria-hidden className="font-display text-sm font-extrabold uppercase tracking-[0.18em] text-chalk/80">Talla</span>
+          <SizeGuide />
+        </div>
+        <div className="mt-3 grid grid-cols-4 gap-2">
+          {SIZES.map((s) => {
+            const stock = product.stock[s];
+            return (
+              <label key={s} className={stock ? "cursor-pointer" : "cursor-not-allowed"}>
+                <input
+                  type="radio"
+                  name="talla"
+                  value={s}
+                  disabled={!stock}
+                  checked={size === s}
+                  onChange={() => {
+                    setSize(s);
+                    setMissingSize(false);
+                  }}
+                  className="peer sr-only"
+                />
+                <span className="relative grid h-14 place-items-center border border-line font-display text-xl font-extrabold transition-colors hover:border-chalk/60 peer-checked:border-gold peer-checked:bg-gold peer-checked:text-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gold peer-disabled:text-muted/40 peer-disabled:line-through">
+                  {s}
+                  {stock > 0 && stock <= LOW_STOCK && (
+                    <span aria-hidden className={`absolute right-1.5 top-1.5 size-1.5 rounded-full ${size === s ? "bg-ink" : "bg-gold"}`} />
+                  )}
+                </span>
+                <span className="sr-only">{stock ? `${stock} disponibles` : "agotada"}</span>
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
+
+      <p id="talla-ayuda" className={`mt-3 min-h-5 text-sm ${missingSize ? "text-gold" : "text-muted"}`} aria-live="polite">
+        {missingSize && "Elige tu talla para hacer el pedido."}
+        {!missingSize && left === null && "El punto dorado marca las tallas con pocas unidades."}
+        {!missingSize && left !== null && left <= LOW_STOCK && `¡Quedan solo ${left} en talla ${size}!`}
+        {!missingSize && left !== null && left > LOW_STOCK && `Talla ${size} disponible.`}
+      </p>
+
+      <a
+        ref={ctaRef}
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={(e) => {
+          if (!size) {
+            e.preventDefault();
+            askForSize();
+          }
+        }}
+        role={href ? undefined : "button"}
+        tabIndex={0}
+        className="mt-4 flex h-14 cursor-pointer items-center justify-center gap-3 bg-gold font-display text-lg font-black uppercase tracking-wider text-ink transition-colors hover:bg-chalk"
+      >
+        <WhatsIcon />
+        {size ? `Pedir talla ${size} por WhatsApp` : "Pedir por WhatsApp"}
+      </a>
+      <p className="mt-3 text-sm text-muted">Envío a todo Honduras · Cambio de talla en 7 días</p>
+
+      {/* Barra fija en celular */}
+      <div
+        data-sticky-buy
+        data-visible={!ctaVisible}
+        aria-hidden={ctaVisible}
+        className={`fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-line bg-ink/95 px-5 py-3 backdrop-blur transition-transform duration-300 ease-athletic md:hidden ${
+          ctaVisible ? "translate-y-full" : "translate-y-0"
+        }`}
+      >
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-display text-base font-extrabold uppercase leading-tight">{product.name}</p>
+          <p className="text-sm text-gold">
+            {formatPrice(product.price)}
+            {size && <span className="text-muted"> · Talla {size}</span>}
+          </p>
+        </div>
+        {href ? (
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            tabIndex={ctaVisible ? -1 : 0}
+            className="flex h-12 items-center bg-gold px-5 font-display text-base font-black uppercase tracking-wider text-ink"
+          >
+            Pedir
+          </a>
+        ) : (
+          <button
+            type="button"
+            onClick={askForSize}
+            tabIndex={ctaVisible ? -1 : 0}
+            className="h-12 bg-gold px-5 font-display text-base font-black uppercase tracking-wider text-ink"
+          >
+            Elegir talla
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function WhatsIcon() {
+  return (
+    <svg aria-hidden width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z" />
+    </svg>
+  );
+}

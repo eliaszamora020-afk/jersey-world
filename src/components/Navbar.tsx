@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { NavShell } from "./NavShell";
 import { Wordmark } from "./Wordmark";
 
 const links = [
@@ -9,7 +10,7 @@ const links = [
 
 export function Navbar() {
   return (
-    <header className="fixed inset-x-0 top-0 z-40">
+    <NavShell>
       <nav
         aria-label="Principal"
         className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-6 px-5 md:h-20 md:px-10"
@@ -40,6 +41,6 @@ export function Navbar() {
           Carrito
         </Link>
       </nav>
-    </header>
+    </NavShell>
   );
 }

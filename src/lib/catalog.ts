@@ -1,0 +1,169 @@
+import { type Product, SIZES, TYPE_LABEL } from "@/data/products";
+import { formatPrice } from "./format";
+
+// Filtros del catálogo. Viven en la URL (?equipo=merengue&talla=M) para poder
+// compartir una búsqueda por WhatsApp y que el servidor la pinte ya filtrada.
+
+export type Group = "equipo" | "liga" | "temporada" | "tipo" | "talla";
+export type Sort = "destacados" | "precio-asc" | "precio-desc" | "nuevos";
+
+export type Filters = Record<Group, string[]> & { precio: string | null; orden: Sort };
+
+export const GROUPS: { id: Group; label: string }[] = [
+  { id: "equipo", label: "Equipo" },
+  { id: "liga", label: "Liga" },
+  { id: "temporada", label: "Temporada" },
+  { id: "tipo", label: "Tipo" },
+  { id: "talla", label: "Talla disponible" },
+];
+
+export const SORTS: { id: Sort; label: string }[] = [
+  { id: "destacados", label: "Destacados" },
+  { id: "nuevos", label: "Nuevos primero" },
+  { id: "precio-asc", label: "Precio: menor a mayor" },
+  { id: "precio-desc", label: "Precio: mayor a menor" },
+];
+
+export const PRICE_RANGES = [
+  { id: "hasta-1200", label: `Hasta ${formatPrice(1200)}`, min: 0, max: 1200 },
+  { id: "1200-1400", label: `${formatPrice(1200)} – ${formatPrice(1400)}`, min: 1200, max: 1400 },
+  { id: "mas-1400", label: `Más de ${formatPrice(1400)}`, min: 1400, max: Infinity },
+] as const;
+
+export const EMPTY_FILTERS: Filters = {
+  equipo: [],
+  liga: [],
+  temporada: [],
+  tipo: [],
+  talla: [],
+  precio: null,
+  orden: "destacados",
+};
+
+const slug = (text: string) =>
+  text
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+/** Valores de cada grupo que tiene un producto (la talla solo cuenta si hay stock). */
+function valuesOf(p: Product, group: Group): string[] {
+  switch (group) {
+    case "equipo":
+      return [slug(p.team)];
+    case "liga":
+      return [slug(p.league)];
+    case "temporada":
+      return [slug(p.season)];
+    case "tipo":
+      return [p.type];
+    case "talla":
+      return SIZES.filter((s) => p.stock[s] > 0);
+  }
+}
+
+function labelOf(p: Product, group: Group, value: string) {
+  if (group === "equipo") return p.team;
+  if (group === "liga") return p.league;
+  if (group === "temporada") return p.season;
+  if (group === "tipo") return TYPE_LABEL[p.type];
+  return value;
+}
+
+export type Option = { value: string; label: string };
+
+/** Opciones de cada grupo según los productos que existen, en orden estable. */
+export function buildOptions(products: Product[]): Record<Group, Option[]> {
+  const out = {} as Record<Group, Option[]>;
+  for (const { id } of GROUPS) {
+    const seen = new Map<string, string>();
+    for (const p of products) for (const v of valuesOf(p, id)) if (!seen.has(v)) seen.set(v, labelOf(p, id, v));
+    out[id] = [...seen].map(([value, label]) => ({ value, label }));
+  }
+  out.talla.sort((a, b) => SIZES.indexOf(a.value as never) - SIZES.indexOf(b.value as never));
+  return out;
+}
+
+type RawParams = Record<string, string | string[] | undefined>;
+
+export function parseFilters(params: RawParams, options: Record<Group, Option[]>): Filters {
+  const first = (key: string) => {
+    const v = params[key];
+    return Array.isArray(v) ? v[0] : v;
+  };
+  const filters: Filters = { ...EMPTY_FILTERS };
+  for (const { id } of GROUPS) {
+    const valid = new Set(options[id].map((o) => o.value));
+    filters[id] = (first(id) ?? "").split(",").filter((v) => valid.has(v));
+  }
+  const precio = first("precio");
+  filters.precio = PRICE_RANGES.some((r) => r.id === precio) ? precio! : null;
+  const orden = first("orden");
+  filters.orden = SORTS.find((s) => s.id === orden)?.id ?? "destacados";
+  return filters;
+}
+
+export function toQuery(filters: Filters) {
+  const q = new URLSearchParams();
+  for (const { id } of GROUPS) if (filters[id].length) q.set(id, filters[id].join(","));
+  if (filters.precio) q.set("precio", filters.precio);
+  if (filters.orden !== "destacados") q.set("orden", filters.orden);
+  // Las comas se leen mejor sin codificar en un link compartido
+  return q.toString().replaceAll("%2C", ",");
+}
+
+function matches(p: Product, filters: Filters, skip?: Group | "precio") {
+  for (const { id } of GROUPS) {
+    if (id === skip || !filters[id].length) continue;
+    const values = valuesOf(p, id);
+    if (!filters[id].some((v) => values.includes(v))) return false;
+  }
+  if (filters.precio && skip !== "precio") {
+    const range = PRICE_RANGES.find((r) => r.id === filters.precio)!;
+    if (p.price < range.min || p.price >= range.max) return false;
+  }
+  return true;
+}
+
+export function applyFilters(products: Product[], filters: Filters) {
+  const list = products.filter((p) => matches(p, filters));
+  const byOrder = (p: Product) => products.indexOf(p);
+  switch (filters.orden) {
+    case "precio-asc":
+      return list.sort((a, b) => a.price - b.price || byOrder(a) - byOrder(b));
+    case "precio-desc":
+      return list.sort((a, b) => b.price - a.price || byOrder(a) - byOrder(b));
+    case "nuevos":
+      return list.sort((a, b) => Number(b.badge === "Nuevo") - Number(a.badge === "Nuevo") || byOrder(a) - byOrder(b));
+    default:
+      return list;
+  }
+}
+
+/**
+ * Cuántas camisas quedarían al marcar cada opción, respetando los demás filtros.
+ * Así una opción que daría 0 resultados se muestra deshabilitada.
+ */
+export function facetCounts(products: Product[], filters: Filters) {
+  const counts = {} as Record<Group | "precio", Record<string, number>>;
+  for (const { id } of GROUPS) {
+    counts[id] = {};
+    for (const p of products) {
+      if (!matches(p, filters, id)) continue;
+      for (const v of valuesOf(p, id)) counts[id][v] = (counts[id][v] ?? 0) + 1;
+    }
+  }
+  counts.precio = {};
+  for (const p of products) {
+    if (!matches(p, filters, "precio")) continue;
+    const range = PRICE_RANGES.find((r) => p.price >= r.min && p.price < r.max);
+    if (range) counts.precio[range.id] = (counts.precio[range.id] ?? 0) + 1;
+  }
+  return counts;
+}
+
+export function activeCount(filters: Filters) {
+  return GROUPS.reduce((n, g) => n + filters[g.id].length, 0) + (filters.precio ? 1 : 0);
+}
