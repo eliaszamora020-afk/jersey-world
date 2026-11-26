@@ -6,6 +6,8 @@ public/textures/jerseys/:
   <nombre>-relief.webp  R = altura (más gruesa al centro, delgada en bordes), G = silueta
   <nombre>-normal.webp  relieve para que la luz modele la tela
   <nombre>-back.webp    (si existe <nombre>-espalda.webp) la espalda ajustada a la silueta del frente
+  <nombre>-back-ref.webp  espalda de REFERENCIA para personalizar: colores y franjas del frente,
+                          sin escudos ni patrocinadores (filtro de mediana vertical)
 
 Uso (requiere numpy, scipy y Pillow):
   python3 scripts/build-relief.py
@@ -15,7 +17,7 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageFilter
-from scipy.ndimage import distance_transform_edt, gaussian_filter
+from scipy.ndimage import distance_transform_edt, gaussian_filter, median_filter
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "public/images/jerseys"
@@ -57,6 +59,26 @@ def fill_transparent(rgba: Image.Image) -> Image.Image:
     return Image.fromarray(arr[iy, ix, :3])
 
 
+def back_reference(front: Image.Image) -> Image.Image:
+    """
+    Espalda lisa a partir del frente: una mediana alta y angosta borra logos y
+    textos pero conserva franjas verticales y degradados. El gancho queda igual.
+    """
+    small = front.resize((round(front.width * SIZE_H / front.height), SIZE_H), Image.LANCZOS)
+    alpha = np.array(small)[..., 3]
+    rgb = np.array(fill_transparent(small)).astype(np.uint8)
+    # La marca de agua del ruedo no debe pasar a la espalda: se repite la tela de más arriba
+    hem = int(SIZE_H * 0.8)
+    work = rgb.copy()
+    work[hem:] = work[hem - 1]
+    smooth = np.stack([median_filter(work[..., c], size=(161, 5)) for c in range(3)], axis=-1)
+    smooth = gaussian_filter(smooth.astype(float), sigma=(5, 2.5, 0))  # sin rayas finas
+    y = np.linspace(0, 1, SIZE_H)[:, None, None]
+    keep = 1 - smoothstep(0.12, 0.16, y)  # arriba: gancho original; abajo: tela lisa
+    out = (rgb * keep + smooth * (1 - keep)).astype(np.uint8)
+    return Image.fromarray(np.dstack([out, alpha]))
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for src in sorted(SRC.glob("*.webp")):
@@ -70,6 +92,8 @@ def main():
         rg = np.dstack([(height * 255).astype(np.uint8), alpha, np.zeros_like(alpha)])
         Image.fromarray(rg).save(OUT / f"{src.stem}-relief.webp", lossless=True)
         Image.fromarray(normal_map(height)).save(OUT / f"{src.stem}-normal.webp", quality=92)
+
+        back_reference(front).save(OUT / f"{src.stem}-back-ref.webp", quality=86)
 
         back_src = SRC / f"{src.stem}-espalda.webp"
         if back_src.exists():

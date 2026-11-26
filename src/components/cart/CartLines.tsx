@@ -2,22 +2,25 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import type { ResolvedLine } from "@/lib/cart";
+import { lineKey, type ResolvedLine } from "@/lib/cart";
+import { CUSTOM_PRICE, customLabel } from "@/lib/customization";
 import { formatPrice } from "@/lib/format";
-import { maxQty, useCart } from "@/store/cart";
+import { lineMax, useCart } from "@/store/cart";
 
 /** Lista editable del carrito: cantidad con − / + y quitar. */
 export function CartLines({ lines, onNavigate }: { lines: ResolvedLine[]; onNavigate?: () => void }) {
   const setQty = useCart((s) => s.setQty);
   const remove = useCart((s) => s.remove);
+  const rawLines = useCart((s) => s.lines);
 
   return (
     <ul className="divide-y divide-line">
-      {lines.map(({ product, size, qty, total }) => {
-        const max = maxQty(product.slug, size);
-        const label = `${product.name}, talla ${size}`;
+      {lines.map(({ product, size, qty, custom, total }) => {
+        const id = { slug: product.slug, size, custom };
+        const max = lineMax(rawLines, id);
+        const label = `${product.name}, talla ${size}${custom ? `, con ${customLabel(custom)}` : ""}`;
         return (
-          <li key={`${product.slug}-${size}`} className="flex gap-4 py-4">
+          <li key={lineKey({ product, size, custom })} className="flex gap-4 py-4">
             <Link
               href={`/producto/${product.slug}`}
               onClick={onNavigate}
@@ -37,6 +40,12 @@ export function CartLines({ lines, onNavigate }: { lines: ResolvedLine[]; onNavi
                     {product.name}
                   </Link>
                   <p className="text-sm text-muted">Talla {size}</p>
+                  {custom && (
+                    <p className="mt-0.5 text-sm">
+                      <span className="font-display font-extrabold uppercase tracking-wide text-gold">{customLabel(custom)}</span>
+                      <span className="text-muted"> · +{formatPrice(CUSTOM_PRICE)}</span>
+                    </p>
+                  )}
                 </div>
                 <p className="shrink-0 font-display text-lg font-extrabold">{formatPrice(total)}</p>
               </div>
@@ -44,7 +53,7 @@ export function CartLines({ lines, onNavigate }: { lines: ResolvedLine[]; onNavi
                 <div className="flex h-9 items-center border border-line" role="group" aria-label={`Cantidad de ${label}`}>
                   <button
                     type="button"
-                    onClick={() => setQty(product.slug, size, qty - 1)}
+                    onClick={() => setQty(id, qty - 1)}
                     aria-label={qty === 1 ? `Quitar ${label}` : `Una menos de ${label}`}
                     className="grid h-full w-9 place-items-center text-lg hover:text-gold"
                   >
@@ -55,7 +64,7 @@ export function CartLines({ lines, onNavigate }: { lines: ResolvedLine[]; onNavi
                   </span>
                   <button
                     type="button"
-                    onClick={() => setQty(product.slug, size, qty + 1)}
+                    onClick={() => setQty(id, qty + 1)}
                     disabled={qty >= max}
                     aria-label={`Una más de ${label}`}
                     className="grid h-full w-9 place-items-center text-lg hover:text-gold disabled:opacity-30"
@@ -65,7 +74,7 @@ export function CartLines({ lines, onNavigate }: { lines: ResolvedLine[]; onNavi
                 </div>
                 <button
                   type="button"
-                  onClick={() => remove(product.slug, size)}
+                  onClick={() => remove(id)}
                   className="text-sm text-muted underline-offset-4 hover:text-chalk hover:underline"
                   aria-label={`Quitar ${label}`}
                 >

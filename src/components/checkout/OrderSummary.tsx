@@ -1,8 +1,9 @@
 import Image from "next/image";
 import { getProduct, type Size } from "@/data/products";
+import { type Customization, customLabel } from "@/lib/customization";
 import { formatPrice } from "@/lib/format";
 
-type Item = { slug: string; name: string; size: Size; qty: number; price: number };
+type Item = { slug: string; name: string; size: Size; qty: number; price: number; custom?: Customization };
 
 type Props = {
   items: Item[];
@@ -19,7 +20,7 @@ export function OrderSummary({ items, subtotal, shipping }: Props) {
         {items.map((item) => {
           const product = getProduct(item.slug);
           return (
-            <li key={`${item.slug}-${item.size}`} className="flex items-center gap-3 py-3">
+            <li key={`${item.slug}-${item.size}-${item.custom ? customLabel(item.custom) : ""}`} className="flex items-center gap-3 py-3">
               <div className="relative aspect-[4/5] w-14 shrink-0 bg-ink">
                 {product && <Image src={product.images.front} alt="" fill sizes="56px" className="object-contain p-1" />}
                 <span className="absolute -right-2 -top-2 grid size-5 place-items-center rounded-full bg-chalk text-xs font-semibold text-ink">
@@ -28,7 +29,10 @@ export function OrderSummary({ items, subtotal, shipping }: Props) {
               </div>
               <div className="min-w-0 flex-1">
                 <p className="truncate font-display text-base font-extrabold uppercase leading-tight">{item.name}</p>
-                <p className="text-sm text-muted">Talla {item.size}</p>
+                <p className="text-sm text-muted">
+                  Talla {item.size}
+                  {item.custom && <span className="text-gold"> · {customLabel(item.custom)}</span>}
+                </p>
               </div>
               <p className="shrink-0 text-sm tabular-nums">{formatPrice(item.price * item.qty)}</p>
             </li>

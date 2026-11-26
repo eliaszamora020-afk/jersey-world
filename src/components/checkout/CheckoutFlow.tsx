@@ -126,4 +126,4 @@ export function CheckoutFlow() {
 }
 
 const orderItems = (lines: ReturnType<typeof resolveLines>) =>
-  lines.map((l) => ({ slug: l.product.slug, name: l.product.name, size: l.size, qty: l.qty, price: l.product.price }));
+  lines.map((l) => ({ slug: l.product.slug, name: l.product.name, size: l.size, qty: l.qty, price: l.unitPrice, custom: l.custom }));

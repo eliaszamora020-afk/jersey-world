@@ -3,52 +3,62 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { getProduct, type Size } from "@/data/products";
+import { type Customization, sameCustom } from "@/lib/customization";
 
-export type CartLine = { slug: string; size: Size; qty: number };
+/** Una línea = camisa + talla + (opcional) nombre y número. */
+export type CartLine = { slug: string; size: Size; qty: number; custom?: Customization };
+export type LineId = Pick<CartLine, "slug" | "size" | "custom">;
 
 type CartState = {
   lines: CartLine[];
   drawerOpen: boolean;
-  add: (slug: string, size: Size, qty?: number) => void;
-  setQty: (slug: string, size: Size, qty: number) => void;
-  remove: (slug: string, size: Size) => void;
+  add: (id: LineId, qty?: number) => void;
+  setQty: (id: LineId, qty: number) => void;
+  remove: (id: LineId) => void;
   clear: () => void;
   openDrawer: () => void;
   closeDrawer: () => void;
 };
 
-const MAX_PER_LINE = 10;
+const MAX_PER_SIZE = 10;
 
-/** Nunca más de lo que hay en stock (ni más de 10 por línea). */
-export function maxQty(slug: string, size: Size) {
-  return Math.min(MAX_PER_LINE, getProduct(slug)?.stock[size] ?? 0);
+const same = (a: LineId, b: LineId) => a.slug === b.slug && a.size === b.size && sameCustom(a.custom, b.custom);
+const sameSize = (a: LineId, b: LineId) => a.slug === b.slug && a.size === b.size;
+
+/** Stock de esa talla (máx. 10), compartido entre líneas con y sin personalizar. */
+export function stockCap(slug: string, size: Size) {
+  return Math.min(MAX_PER_SIZE, getProduct(slug)?.stock[size] ?? 0);
 }
 
-const same = (l: CartLine, slug: string, size: Size) => l.slug === slug && l.size === size;
+/** Cuántas puede tener esta línea sin pasarse del stock, contando las otras líneas de la misma talla. */
+export function lineMax(lines: CartLine[], id: LineId) {
+  const others = lines.filter((l) => sameSize(l, id) && !same(l, id)).reduce((n, l) => n + l.qty, 0);
+  return Math.max(0, stockCap(id.slug, id.size) - others);
+}
+
+/** Unidades de esa camisa y talla ya en el carrito (con o sin nombre). */
+export const qtyOfSize = (lines: CartLine[], slug: string, size: Size) =>
+  lines.filter((l) => l.slug === slug && l.size === size).reduce((n, l) => n + l.qty, 0);
 
 export const useCart = create<CartState>()(
   persist(
     (set) => ({
       lines: [],
       drawerOpen: false,
-      add: (slug, size, qty = 1) =>
+      add: (id, qty = 1) =>
         set(({ lines }) => {
-          const current = lines.find((l) => same(l, slug, size))?.qty ?? 0;
-          const next = Math.min(maxQty(slug, size), current + qty);
-          if (next <= 0) return {};
+          const current = lines.find((l) => same(l, id))?.qty ?? 0;
+          const next = Math.min(lineMax(lines, id), current + qty);
+          if (next <= current) return {};
           return {
-            lines: current
-              ? lines.map((l) => (same(l, slug, size) ? { ...l, qty: next } : l))
-              : [...lines, { slug, size, qty: next }],
+            lines: current ? lines.map((l) => (same(l, id) ? { ...l, qty: next } : l)) : [...lines, { ...id, qty: next }],
           };
         }),
-      setQty: (slug, size, qty) =>
+      setQty: (id, qty) =>
         set(({ lines }) => ({
-          lines: lines
-            .map((l) => (same(l, slug, size) ? { ...l, qty: Math.min(maxQty(slug, size), qty) } : l))
-            .filter((l) => l.qty > 0),
+          lines: lines.map((l) => (same(l, id) ? { ...l, qty: Math.min(lineMax(lines, id), qty) } : l)).filter((l) => l.qty > 0),
         })),
-      remove: (slug, size) => set(({ lines }) => ({ lines: lines.filter((l) => !same(l, slug, size)) })),
+      remove: (id) => set(({ lines }) => ({ lines: lines.filter((l) => !same(l, id)) })),
       clear: () => set({ lines: [] }),
       openDrawer: () => set({ drawerOpen: true }),
       closeDrawer: () => set({ drawerOpen: false }),
@@ -62,12 +72,13 @@ export const useCart = create<CartState>()(
       // Al cargar, descarta camisas que ya no existen y ajusta al stock actual
       merge: (persisted, current) => {
         const saved = (persisted as { lines?: CartLine[] } | undefined)?.lines ?? [];
-        const lines = saved
-          .map((l) => ({ ...l, qty: Math.min(l.qty, maxQty(l.slug, l.size)) }))
-          .filter((l) => l.qty > 0);
+        const lines: CartLine[] = [];
+        for (const l of saved) {
+          const qty = Math.min(l.qty, lineMax(lines, l));
+          if (qty > 0) lines.push({ ...l, qty });
+        }
         return { ...current, lines };
       },
     },
   ),
 );
-

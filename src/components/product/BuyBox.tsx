@@ -4,12 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import { type Product, type Size, SIZES } from "@/data/products";
 import { formatPrice } from "@/lib/format";
 import { productInquiry } from "@/lib/whatsapp";
-import { maxQty, useCart } from "@/store/cart";
+import { type Customization, CUSTOM_PRICE, isComplete } from "@/lib/customization";
+import { qtyOfSize, stockCap, useCart } from "@/store/cart";
+import { Personalize } from "./Personalize";
 import { SizeGuide } from "./SizeGuide";
 
 const LOW_STOCK = 3;
 
-type Notice = "missing-size" | "maxed" | null;
+type Notice = "missing-size" | "maxed" | "missing-custom" | null;
 
 /** Selector de talla, stock honesto y botones de compra (+ barra fija en celular). */
 export function BuyBox({ product }: { product: Product }) {
@@ -18,9 +20,13 @@ export function BuyBox({ product }: { product: Product }) {
   const [ctaVisible, setCtaVisible] = useState(true);
   const sizesRef = useRef<HTMLFieldSetElement>(null);
   const ctaRef = useRef<HTMLButtonElement>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const [personalize, setPersonalize] = useState(false);
+  const [custom, setCustom] = useState<Customization>({ name: "", number: "" });
   const add = useCart((s) => s.add);
   const openDrawer = useCart((s) => s.openDrawer);
-  const inCart = useCart((s) => (size ? (s.lines.find((l) => l.slug === product.slug && l.size === size)?.qty ?? 0) : 0));
+  const inCart = useCart((s) => (size ? qtyOfSize(s.lines, product.slug, size) : 0));
+  const unitPrice = product.price + (personalize ? CUSTOM_PRICE : 0);
 
   // La barra fija aparece solo cuando el botón principal quedó arriba, fuera de pantalla
   // (se revisa en cada scroll: un deslizón rápido puede saltarse el botón por completo)
@@ -41,8 +47,14 @@ export function BuyBox({ product }: { product: Product }) {
 
   const addToCart = () => {
     if (!size) return askForSize();
-    if (inCart >= maxQty(product.slug, size)) return setNotice("maxed");
-    add(product.slug, size);
+    if (personalize && !isComplete(custom)) {
+      setNotice("missing-custom");
+      nameRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      nameRef.current?.focus({ preventScroll: true });
+      return;
+    }
+    if (inCart >= stockCap(product.slug, size)) return setNotice("maxed");
+    add({ slug: product.slug, size, custom: personalize ? { name: custom.name.trim(), number: custom.number } : undefined });
     openDrawer();
   };
 
@@ -96,9 +108,25 @@ export function BuyBox({ product }: { product: Product }) {
         </div>
       </fieldset>
 
-      <p id="talla-ayuda" className={`mt-3 min-h-5 text-sm ${notice ? "text-gold" : "text-muted"}`} aria-live="polite">
+      <p id="talla-ayuda" className={`mt-3 min-h-5 text-sm ${notice === "missing-size" || notice === "maxed" ? "text-gold" : "text-muted"}`} aria-live="polite">
         {help}
       </p>
+
+      <Personalize
+        product={product}
+        enabled={personalize}
+        custom={custom}
+        missing={notice === "missing-custom"}
+        nameRef={nameRef}
+        onToggle={(on) => {
+          setPersonalize(on);
+          setNotice(null);
+        }}
+        onChange={(next) => {
+          setCustom(next);
+          if (notice === "missing-custom") setNotice(null);
+        }}
+      />
 
       <button
         ref={ctaRef}
@@ -106,7 +134,7 @@ export function BuyBox({ product }: { product: Product }) {
         onClick={addToCart}
         className="mt-4 flex h-14 w-full items-center justify-center gap-3 bg-gold font-display text-lg font-black uppercase tracking-wider text-ink transition-colors hover:bg-chalk"
       >
-        {size ? `Agregar talla ${size} al carrito` : "Agregar al carrito"}
+        {size ? `Agregar talla ${size} · ${formatPrice(unitPrice)}` : "Agregar al carrito"}
       </button>
       <a
         href={productInquiry(product.name, size ?? undefined)}
@@ -131,7 +159,7 @@ export function BuyBox({ product }: { product: Product }) {
         <div className="min-w-0 flex-1">
           <p className="truncate font-display text-base font-extrabold uppercase leading-tight">{product.name}</p>
           <p className="text-sm text-gold">
-            {formatPrice(product.price)}
+            {formatPrice(unitPrice)}
             {size && <span className="text-muted"> · Talla {size}</span>}
           </p>
         </div>
