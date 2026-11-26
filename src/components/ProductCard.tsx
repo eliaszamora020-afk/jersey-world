@@ -4,7 +4,8 @@ import { ViewTransition } from "react";
 import { type Product, TYPE_LABEL } from "@/data/products";
 import { formatPrice } from "@/lib/format";
 
-export function ProductCard({ product }: { product: Product }) {
+/** `eager`: tarjetas que se ven al cargar (la primera suele ser la imagen más grande de la página). */
+export function ProductCard({ product, eager = false }: { product: Product; eager?: boolean }) {
   return (
     <Link href={`/producto/${product.slug}`} className="group block">
       <div
@@ -22,6 +23,8 @@ export function ProductCard({ product }: { product: Product }) {
             src={product.images.front}
             alt={`Camisa ${product.name}, vista frontal`}
             fill
+            preload={eager}
+            loading={eager ? "eager" : "lazy"}
             sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
             className="object-contain p-5 transition-transform duration-500 ease-athletic group-hover:-translate-y-1.5 group-hover:scale-[1.04]"
           />

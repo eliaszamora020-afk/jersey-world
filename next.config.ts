@@ -1,8 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
+  // AVIF pesa ~20–30 % menos que WebP en fotos de producto
+  images: { formats: ["image/avif", "image/webp"] },
   partialPrefetching: true,
   turbopack: {
     rules: {

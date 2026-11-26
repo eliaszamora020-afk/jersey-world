@@ -32,8 +32,8 @@ export function PhotoRail({ products, active, hidden, onSelect }: Props) {
                 src={p.images.front}
                 alt={`Camisa ${p.name}`}
                 fill
-                preload={i < 2}
-                loading={i < 5 ? "eager" : "lazy"}
+                preload={i === 0}
+                loading={i < 2 ? "eager" : "lazy"}
                 sizes="(min-width: 768px) 19vw, 64vw"
                 className="object-contain object-top"
               />

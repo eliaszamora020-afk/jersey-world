@@ -76,13 +76,18 @@ export function CatalogBrowser({ products, options, initialFilters }: Props) {
         </aside>
 
         {list.length > 0 ? (
-          <ul ref={grid} className="grid grid-cols-2 gap-x-4 gap-y-10 md:gap-x-6 lg:grid-cols-3">
-            {list.map((p) => (
-              <li key={p.slug} data-flip-id={p.slug}>
-                <ProductCard product={p} />
-              </li>
-            ))}
-          </ul>
+          <section aria-labelledby="resultados-titulo">
+            <h2 id="resultados-titulo" className="sr-only">
+              Camisas
+            </h2>
+            <ul ref={grid} className="grid grid-cols-2 gap-x-4 gap-y-10 md:gap-x-6 lg:grid-cols-3">
+              {list.map((p, i) => (
+                <li key={p.slug} data-flip-id={p.slug}>
+                  <ProductCard product={p} eager={i < 2} />
+                </li>
+              ))}
+            </ul>
+          </section>
         ) : (
           <EmptyResults onClear={clear} />
         )}

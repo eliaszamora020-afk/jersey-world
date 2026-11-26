@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: PageProps<"/producto/[slug]">
     title: product.name,
     description,
     alternates: { canonical: `/producto/${product.slug}` },
-    openGraph: { title: product.name, description, images: [{ url: product.images.front, alt: product.name }] },
+    openGraph: { title: product.name, description }, // imagen: opengraph-image.tsx
   };
 }
 

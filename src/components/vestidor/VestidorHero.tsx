@@ -6,6 +6,7 @@ import { gsap, MOTION_OK } from "@/lib/gsap";
 import { heroScroll } from "@/three/heroScroll";
 import type { Product } from "@/data/products";
 import { useIsMobile, usePrefersReducedMotion } from "@/hooks/useMediaQuery";
+import { useFirstInteraction } from "@/hooks/useFirstInteraction";
 import { useWebGL } from "@/hooks/useWebGL";
 import { PhotoRail } from "./PhotoRail";
 import { ShirtCaption } from "./ShirtCaption";
@@ -17,6 +18,8 @@ export function VestidorHero({ products }: { products: Product[] }) {
   const [open, setOpen] = useState(false);
   const [ready, setReady] = useState(false);
   const webgl = useWebGL();
+  // El 3D (three.js) se descarga con la primera interacción: la primera pintura queda liviana
+  const interacted = useFirstInteraction();
   const lite = useIsMobile();
   const reducedMotion = usePrefersReducedMotion();
 
@@ -83,7 +86,7 @@ export function VestidorHero({ products }: { products: Product[] }) {
       {/* Fotos mientras carga el 3D, o si el dispositivo no tiene WebGL */}
       <PhotoRail products={products} active={active} hidden={ready} onSelect={select} />
 
-      {webgl && (
+      {webgl && interacted && (
         <div className={`absolute inset-0 transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}>
           <Vestidor
             products={products}
