@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ViewTransition } from "react";
 import { type Product, TYPE_LABEL } from "@/data/products";
 import { formatPrice } from "@/lib/format";
 
@@ -15,13 +16,16 @@ export function ProductCard({ product }: { product: Product }) {
             {product.badge}
           </span>
         )}
-        <Image
-          src={product.images.front}
-          alt={`Camisa ${product.name}, vista frontal`}
-          fill
-          sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
-          className="object-contain p-5 transition-transform duration-500 ease-athletic group-hover:-translate-y-1.5 group-hover:scale-[1.04]"
-        />
+        {/* La foto "viaja" hasta la galería de la ficha al navegar */}
+        <ViewTransition name={`camisa-${product.slug}`}>
+          <Image
+            src={product.images.front}
+            alt={`Camisa ${product.name}, vista frontal`}
+            fill
+            sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
+            className="object-contain p-5 transition-transform duration-500 ease-athletic group-hover:-translate-y-1.5 group-hover:scale-[1.04]"
+          />
+        </ViewTransition>
       </div>
       <div className="mt-3 flex items-start justify-between gap-3">
         <div>

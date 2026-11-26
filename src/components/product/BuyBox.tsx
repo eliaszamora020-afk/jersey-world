@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { type MouseEvent, useEffect, useRef, useState } from "react";
 import { type Product, type Size, SIZES } from "@/data/products";
+import { flyToCart } from "@/lib/flyToCart";
 import { formatPrice } from "@/lib/format";
 import { productInquiry } from "@/lib/whatsapp";
 import { type Customization, CUSTOM_PRICE, isComplete } from "@/lib/customization";
@@ -45,7 +46,7 @@ export function BuyBox({ product }: { product: Product }) {
     sizesRef.current?.querySelector<HTMLInputElement>("input:not(:disabled)")?.focus({ preventScroll: true });
   };
 
-  const addToCart = () => {
+  const addToCart = (e: MouseEvent<HTMLButtonElement>) => {
     if (!size) return askForSize();
     if (personalize && !isComplete(custom)) {
       setNotice("missing-custom");
@@ -55,7 +56,10 @@ export function BuyBox({ product }: { product: Product }) {
     }
     if (inCart >= stockCap(product.slug, size)) return setNotice("maxed");
     add({ slug: product.slug, size, custom: personalize ? { name: custom.name.trim(), number: custom.number } : undefined });
-    openDrawer();
+    // Vuela desde la foto de la galería si está a la vista; si no, desde el botón tocado
+    const photo = document.querySelector("[data-fly-source]")?.getBoundingClientRect();
+    const from = photo && photo.bottom > 0 && photo.top < innerHeight ? photo : e.currentTarget.getBoundingClientRect();
+    void flyToCart(product.images.front, from).then(openDrawer);
   };
 
   const left = size ? product.stock[size] : null;

@@ -9,6 +9,7 @@ import { BuyBox } from "@/components/product/BuyBox";
 import { ProductMedia } from "@/components/product/ProductMedia";
 import { ProductDetails } from "@/components/product/ProductDetails";
 import { RelatedProducts } from "@/components/product/RelatedProducts";
+import { PageTransition } from "@/components/motion/PageTransition";
 
 export function generateStaticParams() {
   return products.map((p) => ({ slug: p.slug }));
@@ -74,7 +75,7 @@ async function ProductDetail({ params }: { params: PageProps<"/producto/[slug]">
   ];
 
   return (
-    <>
+    <PageTransition>
       <article className="mx-auto max-w-[1400px] px-5 pb-16 pt-20 md:px-10 md:pt-28">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <Breadcrumbs items={crumbs} />
@@ -85,19 +86,24 @@ async function ProductDetail({ params }: { params: PageProps<"/producto/[slug]">
           </div>
 
           <div>
-            <p className="font-display text-sm font-extrabold uppercase tracking-[0.2em] text-gold">
+            <p className="animate-rise font-display text-sm font-extrabold uppercase tracking-[0.2em] text-gold [animation-delay:80ms]">
               {TYPE_LABEL[product.type]} · {product.season}
               {product.badge && <span className="ml-3 bg-gold px-1.5 py-0.5 text-ink">{product.badge}</span>}
             </p>
-            <h1 className="mt-2 font-display text-[clamp(2.75rem,10vw,5rem)] font-black uppercase leading-[0.88]">{product.name}</h1>
-            <p className="mt-4 font-display text-4xl font-extrabold">{formatPrice(product.price)}</p>
+            <h1 className="animate-rise mt-2 font-display text-[clamp(2.75rem,10vw,5rem)] font-black uppercase leading-[0.88] [animation-delay:140ms]">
+              {product.name}
+            </h1>
+            <p className="animate-rise mt-4 font-display text-4xl font-extrabold [animation-delay:200ms]">{formatPrice(product.price)}</p>
+            {/* BuyBox sin animación de entrada: su barra fija no debe quedar dentro de un elemento transformado */}
             <BuyBox product={product} />
-            <ProductDetails product={product} />
+            <div className="animate-rise [animation-delay:300ms]">
+              <ProductDetails product={product} />
+            </div>
           </div>
         </div>
       </article>
 
       <RelatedProducts product={product} />
-    </>
+    </PageTransition>
   );
 }

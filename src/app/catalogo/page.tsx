@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { products } from "@/data/products";
 import { buildOptions, EMPTY_FILTERS, parseFilters, toQuery } from "@/lib/catalog";
 import { CatalogBrowser } from "@/components/catalog/CatalogBrowser";
+import { PageTransition } from "@/components/motion/PageTransition";
 
 export const metadata: Metadata = {
   title: "Catálogo",
@@ -14,13 +15,15 @@ const options = buildOptions(products);
 
 export default function CatalogoPage({ searchParams }: PageProps<"/catalogo">) {
   return (
-    <div className="mx-auto max-w-[1400px] px-5 pb-24 pt-28 md:px-10 md:pt-36">
-      <h1 className="font-display text-6xl font-black uppercase leading-none md:text-8xl">Catálogo</h1>
-      {/* Mientras llegan los filtros de la URL se muestra el catálogo completo */}
-      <Suspense fallback={<CatalogBrowser products={products} options={options} initialFilters={EMPTY_FILTERS} />}>
-        <FilteredCatalog searchParams={searchParams} />
-      </Suspense>
-    </div>
+    <PageTransition>
+      <div className="mx-auto max-w-[1400px] px-5 pb-24 pt-28 md:px-10 md:pt-36">
+        <h1 className="font-display text-6xl font-black uppercase leading-none md:text-8xl">Catálogo</h1>
+        {/* Mientras llegan los filtros de la URL se muestra el catálogo completo */}
+        <Suspense fallback={<CatalogBrowser products={products} options={options} initialFilters={EMPTY_FILTERS} />}>
+          <FilteredCatalog searchParams={searchParams} />
+        </Suspense>
+      </div>
+    </PageTransition>
   );
 }
 

@@ -6,6 +6,7 @@ import { Footer } from "@/components/Footer";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { StoreHydrator } from "@/store/hydration";
+import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import "./globals.css";
 
 const display = Big_Shoulders({
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <WhatsAppButton />
         <CartDrawer />
         <StoreHydrator />
+        <SmoothScroll />
       </body>
     </html>
   );

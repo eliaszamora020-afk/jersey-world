@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Product } from "@/data/products";
 import { activeCount, applyFilters, EMPTY_FILTERS, facetCounts, type Filters, type Group, type Option, toQuery } from "@/lib/catalog";
 import { ProductCard } from "@/components/ProductCard";
+import { Flip, gsap, MOTION_OK } from "@/lib/gsap";
 import { ActiveFilters } from "./ActiveFilters";
 import { EmptyResults } from "./EmptyResults";
 import { FilterGroups } from "./FilterGroups";
@@ -22,8 +23,24 @@ export function CatalogBrowser({ products, options, initialFilters }: Props) {
   const list = useMemo(() => applyFilters(products, filters), [products, filters]);
   const counts = useMemo(() => facetCounts(products, filters), [products, filters]);
   const nActive = activeCount(filters);
+  const grid = useRef<HTMLUListElement>(null);
+  const flipState = useRef<Flip.FlipState | null>(null);
+
+  // Al filtrar u ordenar, las tarjetas viajan a su nuevo lugar y las nuevas entran creciendo
+  useLayoutEffect(() => {
+    const state = flipState.current;
+    if (!state) return;
+    flipState.current = null;
+    Flip.from(state, {
+      duration: 0.5,
+      ease: "power3.inOut",
+      absolute: true,
+      onEnter: (els) => gsap.fromTo(els, { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.4, delay: 0.15, ease: "power3.out" }),
+    });
+  }, [list]);
 
   const update = (next: Filters) => {
+    if (grid.current && matchMedia(MOTION_OK).matches) flipState.current = Flip.getState(grid.current.children);
     setFilters(next);
     const q = toQuery(next);
     window.history.replaceState(null, "", q ? `?${q}` : window.location.pathname);
@@ -59,9 +76,9 @@ export function CatalogBrowser({ products, options, initialFilters }: Props) {
         </aside>
 
         {list.length > 0 ? (
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-10 md:gap-x-6 lg:grid-cols-3">
+          <ul ref={grid} className="grid grid-cols-2 gap-x-4 gap-y-10 md:gap-x-6 lg:grid-cols-3">
             {list.map((p) => (
-              <li key={p.slug}>
+              <li key={p.slug} data-flip-id={p.slug}>
                 <ProductCard product={p} />
               </li>
             ))}

@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
 import type { Product } from "@/data/products";
+import { heroScroll } from "./heroScroll";
 import { RAIL_Y, SHIRT_H, SPACING } from "./layout";
 
 type Props = {
@@ -20,8 +21,10 @@ type Props = {
 
 /** Estado físico de cada camisa (fuera de React para no re-renderizar en cada cuadro). */
 type ShirtSim = {
-  theta: number; // balanceo de péndulo (rad)
+  theta: number; // balanceo de péndulo de lado (rad)
   omega: number;
+  tilt: number; // balanceo hacia adelante/atrás al hacer scroll (rad)
+  tiltV: number;
   z: number; // cuánto sale hacia la cámara
   drop: number; // altura extra durante la entrada
   dropV: number;
@@ -81,6 +84,8 @@ export function Rail({ products, active, open, reducedMotion, lite, onSelect, on
     products.map((_, i) => ({
       theta: 0,
       omega: 0,
+      tilt: 0,
+      tiltV: 0,
       z: 0,
       drop: reducedMotion ? 0 : 3.2 + i * 0.35, // "entran a la cancha" desde arriba, una tras otra
       dropV: 0,
@@ -94,7 +99,7 @@ export function Rail({ products, active, open, reducedMotion, lite, onSelect, on
   const hovered = useRef<number | null>(null);
   const glow = useRef<THREE.PointLight>(null);
   const glowColor = useMemo(() => new THREE.Color(), []);
-  const camBase = useRef<{ x: number; y: number } | null>(null);
+  const camBase = useRef<{ x: number; y: number; z: number } | null>(null);
   const activeRef = useRef(active);
 
   useEffect(() => {
@@ -105,6 +110,14 @@ export function Rail({ products, active, open, reducedMotion, lite, onSelect, on
   useEffect(() => {
     onReady();
   }, [onReady]);
+
+  // El scroll de la página pide cuadros nuevos (la escena solo dibuja cuando hace falta)
+  useEffect(() => {
+    heroScroll.invalidate = invalidate;
+    return () => {
+      heroScroll.invalidate = null;
+    };
+  }, [invalidate]);
 
   useEffect(() => invalidate(), [open, invalidate]);
 
@@ -193,6 +206,11 @@ export function Rail({ products, active, open, reducedMotion, lite, onSelect, on
       } else moving = true;
     }
     const railAcc = THREE.MathUtils.clamp((r.v - r.prevV) / dt, -60, 60);
+    // Velocidad del scroll de la página: empuja las camisas hacia adelante/atrás y se amortigua
+    const scrollPush = reducedMotion ? 0 : THREE.MathUtils.clamp(heroScroll.velocity, -4000, 4000);
+    heroScroll.velocity *= Math.exp(-dt * 8);
+    if (Math.abs(heroScroll.velocity) < 1) heroScroll.velocity = 0;
+    else moving = true;
     r.prevX = r.x;
     r.prevV = r.v;
 
@@ -208,6 +226,8 @@ export function Rail({ products, active, open, reducedMotion, lite, onSelect, on
       if (!reducedMotion) {
         s.omega += (-20 * s.theta - 2.4 * s.omega - railAcc * 0.075) * dt;
         s.theta = THREE.MathUtils.clamp(s.theta + s.omega * dt, -0.4, 0.4);
+        s.tiltV += (-24 * s.tilt - 3 * s.tiltV + scrollPush * 0.0011 * (1 + (i % 3) * 0.15)) * dt;
+        s.tilt = THREE.MathUtils.clamp(s.tilt + s.tiltV * dt, -0.3, 0.3);
       }
 
       // Entrada desde arriba con rebote
@@ -233,11 +253,13 @@ export function Rail({ products, active, open, reducedMotion, lite, onSelect, on
 
       group.position.set(i * SPACING + r.x, RAIL_Y + s.drop, s.z);
       group.rotation.z = s.theta;
+      group.rotation.x = s.tilt;
       shirt.material.color.setScalar(s.dim);
 
       const onScreen = Math.abs(group.position.x) < viewport.width / 2 + shirt.width;
       if (onScreen) deform(shirt.geo, shirt.base, shirt.width, s.ripple, s.phase);
 
+      if (!settled(s.tilt) || !settled(s.tiltV)) moving = true;
       if (!settled(s.theta) || !settled(s.omega) || Math.abs(tz - s.z) > 1e-3 || Math.abs(tDim - s.dim) > 1e-3) moving = true;
       if (s.ripple > 0.004 && onScreen) moving = true;
     });
@@ -251,15 +273,19 @@ export function Rail({ products, active, open, reducedMotion, lite, onSelect, on
       if (Math.abs(tI - glow.current.intensity) > 0.01) moving = true;
     }
 
-    // --- Parallax suave de cámara con el mouse ---
+    // --- Cámara: parallax con el mouse y se aleja al bajar por la página ---
     if (!reducedMotion) {
       const cam = state.camera;
-      camBase.current ??= { x: cam.position.x, y: cam.position.y };
+      camBase.current ??= { x: cam.position.x, y: cam.position.y, z: cam.position.z };
+      const p = heroScroll.progress;
       const tx = camBase.current.x + state.pointer.x * 0.18;
-      const ty = camBase.current.y + state.pointer.y * 0.08;
+      const ty = camBase.current.y + state.pointer.y * 0.08 - p * 0.9;
+      const tzCam = camBase.current.z + p * 3.2;
       cam.position.x += (tx - cam.position.x) * ease01(dt, 4);
-      cam.position.y += (ty - cam.position.y) * ease01(dt, 4);
-      if (Math.abs(tx - cam.position.x) > 1e-3 || Math.abs(ty - cam.position.y) > 1e-3) moving = true;
+      cam.position.y += (ty - cam.position.y) * ease01(dt, 6);
+      cam.position.z += (tzCam - cam.position.z) * ease01(dt, 6);
+      const off = Math.abs(tx - cam.position.x) + Math.abs(ty - cam.position.y) + Math.abs(tzCam - cam.position.z);
+      if (off > 1e-3) moving = true;
     }
 
     if (moving) invalidate();

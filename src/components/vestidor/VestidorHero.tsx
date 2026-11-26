@@ -1,7 +1,9 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { gsap, MOTION_OK } from "@/lib/gsap";
+import { heroScroll } from "@/three/heroScroll";
 import type { Product } from "@/data/products";
 import { useIsMobile, usePrefersReducedMotion } from "@/hooks/useMediaQuery";
 import { useWebGL } from "@/hooks/useWebGL";
@@ -27,6 +29,40 @@ export function VestidorHero({ products }: { products: Product[] }) {
     setOpen(true);
   }, []);
   const markReady = useCallback(() => setReady(true), []);
+  const section = useRef<HTMLElement>(null);
+  const header = useRef<HTMLElement>(null);
+
+  // Al bajar: el título sube y se desvanece; la escena 3D recibe progreso y velocidad del scroll
+  useEffect(() => {
+    const mm = gsap.matchMedia();
+    mm.add(MOTION_OK, () => {
+      gsap.to(header.current, {
+        yPercent: -45,
+        opacity: 0,
+        ease: "none",
+        scrollTrigger: {
+          trigger: section.current,
+          start: "top top",
+          end: "55% top",
+          scrub: true,
+          onUpdate: (self) => {
+            heroScroll.velocity = self.getVelocity();
+          },
+        },
+      });
+      gsap.to(heroScroll, {
+        progress: 1,
+        ease: "none",
+        onUpdate: () => heroScroll.invalidate?.(),
+        scrollTrigger: { trigger: section.current, start: "top top", end: "bottom top", scrub: true },
+      });
+    });
+    return () => {
+      mm.revert();
+      heroScroll.progress = 0;
+      heroScroll.velocity = 0;
+    };
+  }, []);
 
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key === "ArrowRight") go(active + 1);
@@ -38,6 +74,7 @@ export function VestidorHero({ products }: { products: Product[] }) {
 
   return (
     <section
+      ref={section}
       aria-roledescription="carrusel"
       aria-label="El vestidor: camisas disponibles"
       onKeyDown={onKeyDown}
@@ -64,14 +101,19 @@ export function VestidorHero({ products }: { products: Product[] }) {
       {/* Viñeta para que el texto se lea sobre la escena */}
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgba(11,10,9,0.9)_0%,rgba(11,10,9,0.55)_22%,transparent_38%,transparent_62%,rgba(11,10,9,0.92)_100%)]" />
 
-      <header className="pointer-events-none absolute inset-x-0 top-0 mx-auto max-w-[1400px] px-5 pt-24 md:px-10 md:pt-28">
+      <header ref={header} className="pointer-events-none absolute inset-x-0 top-0 mx-auto max-w-[1400px] px-5 pt-24 md:px-10 md:pt-28">
         <p className="animate-rise font-display text-xs font-extrabold uppercase tracking-[0.32em] text-gold md:text-sm">
           Nuevos ingresos · Temporada 24/25
         </p>
-        <h1 className="animate-rise mt-2 font-display text-[clamp(3.6rem,13vw,10rem)] font-black uppercase leading-[0.78] [animation-delay:80ms]">
-          El vestidor
+        <h1 aria-label="El vestidor" className="mt-2 font-display text-[clamp(3.6rem,13vw,10rem)] font-black uppercase leading-[0.78]">
+          {/* Letra por letra, como jugadores saliendo del túnel */}
+          {[..."El vestidor"].map((ch, i) => (
+            <span key={i} aria-hidden className="inline-block animate-char" style={{ animationDelay: `${100 + i * 38}ms` }}>
+              {ch === " " ? "\u00A0" : ch}
+            </span>
+          ))}
         </h1>
-        <p className="animate-rise mt-4 max-w-sm text-base text-chalk/75 [animation-delay:160ms]">
+        <p className="animate-rise mt-4 max-w-sm text-base text-chalk/75 [animation-delay:520ms]">
           Arrastra el riel y toca una camisa para verla de cerca.
         </p>
       </header>

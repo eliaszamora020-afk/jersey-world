@@ -9,6 +9,7 @@ export function WhatsAppButton() {
       rel="noopener noreferrer"
       aria-label="Escríbenos por WhatsApp"
       data-whatsapp-fab
+      style={{ viewTransitionName: "whatsapp-fab" }}
       className="fixed bottom-5 right-5 z-50 grid size-14 place-items-center rounded-full bg-whatsapp text-ink shadow-[0_10px_30px_-8px_rgba(37,211,102,0.6)] transition-transform duration-200 ease-athletic hover:scale-110 md:bottom-8 md:right-8"
     >
       <svg aria-hidden width="28" height="28" viewBox="0 0 24 24" fill="currentColor">

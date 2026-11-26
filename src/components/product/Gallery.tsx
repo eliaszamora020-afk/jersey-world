@@ -1,13 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useRef, useState, ViewTransition } from "react";
 import { Lightbox } from "./Lightbox";
 
 export type View = { src: string; alt: string; label: string };
 
 /** Fotos de la camisa: se deslizan con el dedo, miniaturas en desktop y zoom a pantalla completa. */
-export function Gallery({ views, color }: { views: View[]; color: string }) {
+export function Gallery({ views, color, transitionName }: { views: View[]; color: string; transitionName: string }) {
   const [index, setIndex] = useState(0);
   const [zoomOpen, setZoomOpen] = useState(false);
   const track = useRef<HTMLUListElement>(null);
@@ -39,14 +39,17 @@ export function Gallery({ views, color }: { views: View[]; color: string }) {
                 className="group relative block aspect-[4/5] w-full cursor-zoom-in bg-ink-2"
                 style={{ backgroundImage: `radial-gradient(60% 50% at 50% 45%, ${color}40, transparent 70%)` }}
               >
-                <Image
-                  src={v.src}
-                  alt={v.alt}
-                  fill
-                  preload={i === 0}
-                  sizes="(min-width: 768px) 55vw, 100vw"
-                  className="object-contain p-6 transition-transform duration-500 ease-athletic group-hover:scale-[1.03] md:p-10"
-                />
+                <ViewTransition name={i === 0 ? transitionName : undefined}>
+                  <Image
+                    src={v.src}
+                    alt={v.alt}
+                    fill
+                    preload={i === 0}
+                    data-fly-source={i === 0 ? "" : undefined}
+                    sizes="(min-width: 768px) 55vw, 100vw"
+                    className="object-contain p-6 transition-transform duration-500 ease-athletic group-hover:scale-[1.03] md:p-10"
+                  />
+                </ViewTransition>
               </button>
             </li>
           ))}

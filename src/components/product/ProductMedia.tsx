@@ -17,7 +17,7 @@ export function ProductMedia({ product, views, versions }: { product: Product; v
 
   return (
     <div className="relative">
-      <Gallery views={views} color={product.color} />
+      <Gallery views={views} color={product.color} transitionName={`camisa-${product.slug}`} />
       {webgl && (
         <button
           type="button"
