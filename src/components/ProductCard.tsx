@@ -1,0 +1,35 @@
+import Image from "next/image";
+import Link from "next/link";
+import { type Product, TYPE_LABEL } from "@/data/products";
+import { formatPrice } from "@/lib/format";
+
+export function ProductCard({ product }: { product: Product }) {
+  return (
+    <Link href={`/producto/${product.slug}`} className="group block">
+      <div
+        className="relative aspect-[4/5] overflow-hidden rounded-sm bg-ink-2"
+        style={{ backgroundImage: `radial-gradient(70% 55% at 50% 45%, ${product.color}33, transparent 70%)` }}
+      >
+        {product.badge && (
+          <span className="absolute left-3 top-3 z-10 bg-gold px-2 py-1 font-display text-xs font-black uppercase tracking-wider text-ink">
+            {product.badge}
+          </span>
+        )}
+        <Image
+          src={product.images.front}
+          alt={`Camisa ${product.name}, vista frontal`}
+          fill
+          sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
+          className="object-contain p-5 transition-transform duration-500 ease-athletic group-hover:-translate-y-1.5 group-hover:scale-[1.04]"
+        />
+      </div>
+      <div className="mt-3 flex items-start justify-between gap-3">
+        <div>
+          <h3 className="font-display text-lg font-extrabold uppercase leading-tight tracking-wide">{product.name}</h3>
+          <p className="text-sm text-muted">{TYPE_LABEL[product.type]} · {product.season}</p>
+        </div>
+        <p className="shrink-0 font-display text-lg font-extrabold text-gold">{formatPrice(product.price)}</p>
+      </div>
+    </Link>
+  );
+}
