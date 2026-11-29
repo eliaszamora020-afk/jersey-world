@@ -26,7 +26,7 @@ NAMES = {
     "6.png": "merengue-alterna-verde",
     "7.png": "azulgrana-visita-aqua",
     "8.png": "merengue-local",
-    # Liquidación de fin de año: frente = foto oficial recortada (Santos: foto del PDF); espalda = foto real del PDF
+    # Liquidación de fin de año: fotos colgadas del PDF (misma perspectiva que las originales). Las oficiales planas quedan en jersey-world-assets/web
     "real-madrid-local-99-00-retro.png": "real-madrid-local-99-00-retro",
     "real-madrid-visitante-99-00-retro.png": "real-madrid-visitante-99-00-retro",
     "olimpia-polo-retro-crema.png": "olimpia-polo-retro-crema",

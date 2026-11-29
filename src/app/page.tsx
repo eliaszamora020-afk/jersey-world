@@ -14,7 +14,8 @@ export default function Home() {
 
   return (
     <PageTransition>
-      <VestidorHero products={jerseys} />
+      {/* El vestidor es de nuevos ingresos: la liquidación tiene su propia sección más abajo */}
+      <VestidorHero products={jerseys.filter((p) => !isOnSale(p))} />
 
       <Marquee items={["Liquidación: todo a L500", "Envíos a todo Honduras", "Personaliza tu camisa", "Gorras nuevas", "Pedidos por WhatsApp"]} />
 
