@@ -74,6 +74,7 @@ async function ProductDetail({ params }: { params: PageProps<"/producto/[slug]">
   const views = [
     { src: product.images.front, alt: `${product.name}, vista frontal`, label: "Frente" },
     ...(product.images.back ? [{ src: product.images.back, alt: `${product.name}, vista de espalda`, label: "Espalda" }] : []),
+    ...(product.images.extra ?? []).map((v) => ({ src: v.src, alt: `${product.name}, ${v.label}`, label: v.label })),
   ];
 
   return (

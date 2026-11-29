@@ -1,5 +1,5 @@
 import type { Department } from "@/data/honduras";
-import { type Size, sizeLabel } from "@/data/products";
+import { getProduct, type Size, sizeLabel, sizeNote } from "@/data/products";
 import { shippingCost } from "@/config/shipping";
 import { store } from "@/config/store";
 import { type ResolvedLine, subtotalOf } from "./cart";
@@ -67,7 +67,7 @@ export function orderMessage(order: Order, paymentLine: string) {
     "",
     ...order.lines.map(
       (l) =>
-        `• ${l.name} — ${sizeLabel(l.size)}${l.custom ? ` — Personalizada: *${customLabel(l.custom)}*` : ""} × ${l.qty} — ${formatPrice(l.price * l.qty)}`,
+        `• ${l.name} — ${sizeLabel(l.size)}${sizeNote(getProduct(l.slug), l.size) ? ` (${sizeNote(getProduct(l.slug), l.size)})` : ""}${l.custom ? ` — Personalizada: *${customLabel(l.custom)}*` : ""} × ${l.qty} — ${formatPrice(l.price * l.qty)}`,
     ),
     "",
     `Subtotal: ${formatPrice(order.subtotal)}`,

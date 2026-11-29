@@ -37,7 +37,6 @@ NAMES = {
     "real-madrid-tercera-25-26-mbappe.png": "real-madrid-tercera-25-26-mbappe",
     "olimpia-visitante-25-26-manga-larga.png": "olimpia-visitante-25-26-manga-larga",
     "real-madrid-local-25-26-trent.png": "real-madrid-local-25-26-trent",
-    "real-madrid-local-25-26-vini-jr.png": "real-madrid-local-25-26-vini-jr",
     "fc-barcelona-local-08-09-final-roma.png": "fc-barcelona-local-08-09-final-roma",
     "portugal-visitante-2026-manga-larga.png": "portugal-visitante-2026-manga-larga",
     "manchester-city-tercera-23-24-doku.png": "manchester-city-tercera-23-24-doku",

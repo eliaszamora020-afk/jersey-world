@@ -3,7 +3,10 @@ import type { NextConfig } from "next";
 // Slugs viejos (nombres genéricos de antes de confirmar la licencia) → slugs actuales,
 // para que los links ya compartidos por WhatsApp sigan funcionando.
 const RENAMED: [string, string][] = [
-  ["azulgrana-local-24-25", "fc-barcelona-local-24-25"],
+  ["azulgrana-local-24-25", "fc-barcelona-local-25-26-lamine-yamal"],
+  ["fc-barcelona-local-24-25", "fc-barcelona-local-25-26-lamine-yamal"],
+  ["real-madrid-local-25-26-trent", "real-madrid-local-25-26"],
+  ["real-madrid-local-25-26-vini-jr", "real-madrid-local-25-26"],
   ["merengue-local-24-25", "real-madrid-local-24-25"],
   ["albiceleste-edicion-10", "argentina-edicion-10"],
   ["azulgrana-alterna-negra-24-25", "fc-barcelona-alterna-negra-24-25"],

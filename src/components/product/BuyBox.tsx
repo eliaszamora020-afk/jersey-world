@@ -1,7 +1,7 @@
 "use client";
 
 import { type MouseEvent, useEffect, useRef, useState } from "react";
-import { isOnSale, type Product, type Size, sizeLabel, sizesOf, stockOf } from "@/data/products";
+import { isOnSale, type Product, type Size, sizeLabel, sizeNote, sizesOf, stockOf } from "@/data/products";
 import { flyToCart } from "@/lib/flyToCart";
 import { formatPrice } from "@/lib/format";
 import { productInquiry } from "@/lib/whatsapp";
@@ -79,11 +79,15 @@ export function BuyBox({ product }: { product: Product }) {
         ? `Ya tienes en tu carrito todas las unidades disponibles${where}.`
         : left === null
           ? "El punto dorado marca las tallas con pocas unidades."
-          : left <= LOW_STOCK
-            ? `¡Quedan solo ${left}${where}!`
-            : single
-              ? "Disponible. Talla única con ajuste trasero."
-              : `Talla ${size} disponible.`;
+          : `${
+              left <= LOW_STOCK
+                ? left === 1
+                  ? `¡Última unidad${where}!`
+                  : `¡Quedan solo ${left}${where}!`
+                : single
+                  ? "Disponible. Talla única con ajuste trasero."
+                  : `Talla ${size} disponible.`
+            }${size && sizeNote(product, size) ? ` Viene estampada ${sizeNote(product, size)}.` : ""}`;
   const ctaLabel = soldOut
     ? "Agotada"
     : !size

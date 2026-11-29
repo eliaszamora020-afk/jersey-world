@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { sizeLabel } from "@/data/products";
+import { sizeLabel, sizeNote } from "@/data/products";
 import { lineKey, type ResolvedLine } from "@/lib/cart";
 import { CUSTOM_PRICE, customLabel } from "@/lib/customization";
 import { formatPrice } from "@/lib/format";
@@ -40,7 +40,10 @@ export function CartLines({ lines, onNavigate }: { lines: ResolvedLine[]; onNavi
                   >
                     {product.name}
                   </Link>
-                  <p className="text-sm text-muted">{sizeLabel(size)}</p>
+                  <p className="text-sm text-muted">
+                    {sizeLabel(size)}
+                    {sizeNote(product, size) && ` · ${sizeNote(product, size)}`}
+                  </p>
                   {custom && (
                     <p className="mt-0.5 text-sm">
                       <span className="font-display font-extrabold uppercase tracking-wide text-gold">{customLabel(custom)}</span>

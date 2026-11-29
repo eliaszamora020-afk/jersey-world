@@ -20,7 +20,10 @@ export type Product = {
   price: number;
   /** Unidades disponibles por talla (solo las tallas que maneja el producto). 0 = agotada. */
   stock: Partial<Record<Size, number>>;
-  images: { front: string; back?: string };
+  /** `extra`: más fotos para la galería de la ficha (p. ej. otra espalda). */
+  images: { front: string; back?: string; extra?: { src: string; label: string }[] };
+  /** Detalle por talla cuando cada unidad es distinta (p. ej. el jugador estampado). */
+  sizeNotes?: Partial<Record<Size, string>>;
   /** Modelo o corte de la marca (p. ej. "New Era 9SEVENTY"). */
   fit?: string;
   /** Color dominante: tiñe la luz del vestidor al seleccionar la camisa. */
@@ -57,21 +60,6 @@ const img = (file: string) => `/images/jerseys/${file}.webp`;
 const cap = (file: string) => `/images/gorras/${file}.webp`;
 
 export const products: Product[] = [
-  {
-    category: "camisa",
-    slug: "fc-barcelona-local-24-25",
-    name: "FC Barcelona Local 24/25",
-    team: "FC Barcelona",
-    league: "LaLiga",
-    season: "24/25",
-    type: "local",
-    price: 1150,
-    stock: { S: 4, M: 8, L: 6, XL: 3 },
-    images: { front: img("azulgrana-local") },
-    color: "#a3123a",
-    print: { fill: "#f5c84b", outline: "#0f1a4a" },
-    badge: "Más vendido",
-  },
   {
     category: "camisa",
     slug: "real-madrid-local-24-25",
@@ -298,31 +286,22 @@ export const products: Product[] = [
   },
   {
     category: "camisa",
-    slug: "real-madrid-local-25-26-trent",
-    name: "Real Madrid Local 25/26 · Trent 12",
+    slug: "real-madrid-local-25-26",
+    name: "Real Madrid Local 25/26",
     team: "Real Madrid",
     league: "LaLiga",
     season: "2025/26",
     type: "local",
     fit: "adidas Authentic",
     price: SALE_PRICE,
-    stock: { S: 1 },
-    images: { front: img("real-madrid-local-25-26-trent"), back: img("real-madrid-local-25-26-trent-espalda") },
-    badge: "Liquidación",
-    color: "#e9e4da",
-  },
-  {
-    category: "camisa",
-    slug: "real-madrid-local-25-26-vini-jr",
-    name: "Real Madrid Local 25/26 · Vini Jr. 7",
-    team: "Real Madrid",
-    league: "LaLiga",
-    season: "2025/26",
-    type: "local",
-    fit: "adidas Authentic",
-    price: SALE_PRICE,
-    stock: { "2XL": 1 },
-    images: { front: img("real-madrid-local-25-26-vini-jr"), back: img("real-madrid-local-25-26-vini-jr-espalda") },
+    stock: { S: 1, "2XL": 1 },
+    // Cada talla viene estampada con un jugador distinto
+    sizeNotes: { S: "Trent 12", "2XL": "Vini Jr. 7" },
+    images: {
+      front: img("real-madrid-local-25-26-trent"),
+      back: img("real-madrid-local-25-26-trent-espalda"),
+      extra: [{ src: img("real-madrid-local-25-26-vini-jr-espalda"), label: "Espalda Vini Jr. 7" }],
+    },
     badge: "Liquidación",
     color: "#e9e4da",
   },
@@ -764,6 +743,9 @@ export function sizesOf(product: Product): Size[] {
 }
 
 export const stockOf = (product: Product, size: Size) => product.stock[size] ?? 0;
+
+/** "Trent 12" si esa talla tiene un detalle propio. */
+export const sizeNote = (product: Product | undefined, size: Size) => product?.sizeNotes?.[size];
 
 /** "Talla M" o "Talla única". */
 export const sizeLabel = (size: Size) => (size === "Única" ? "Talla única" : `Talla ${size}`);

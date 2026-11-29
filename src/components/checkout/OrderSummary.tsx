@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { getProduct, type Size, sizeLabel } from "@/data/products";
+import { getProduct, type Size, sizeLabel, sizeNote } from "@/data/products";
 import { type Customization, customLabel } from "@/lib/customization";
 import { formatPrice } from "@/lib/format";
 
@@ -31,6 +31,7 @@ export function OrderSummary({ items, subtotal, shipping }: Props) {
                 <p className="truncate font-display text-base font-extrabold uppercase leading-tight">{item.name}</p>
                 <p className="text-sm text-muted">
                   {sizeLabel(item.size)}
+                  {sizeNote(product, item.size) && ` · ${sizeNote(product, item.size)}`}
                   {item.custom && <span className="text-gold"> · {customLabel(item.custom)}</span>}
                 </p>
               </div>
