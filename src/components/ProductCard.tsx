@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ViewTransition } from "react";
-import { type Product, TYPE_LABEL } from "@/data/products";
+import { isOnSale, type Product, sizeLabel, sizesOf, stockOf, TYPE_LABEL } from "@/data/products";
 import { formatPrice } from "@/lib/format";
 
 /** `eager`: tarjetas que se ven al cargar (la primera suele ser la imagen más grande de la página). */
@@ -34,9 +34,18 @@ export function ProductCard({ product, eager = false }: { product: Product; eage
         <div>
           <h3 className="font-display text-lg font-extrabold uppercase leading-tight tracking-wide">{product.name}</h3>
           <p className="text-sm text-muted">{TYPE_LABEL[product.type]} · {product.season}</p>
+          {isOnSale(product) && <p className="mt-0.5 text-sm font-medium text-gold">{availableSizes(product)}</p>}
         </div>
         <p className="shrink-0 font-display text-lg font-extrabold text-gold">{formatPrice(product.price)}</p>
       </div>
     </Link>
   );
+}
+
+/** "Tallas S · XL" o "Talla única": en liquidación cada talla es una sola unidad. */
+function availableSizes(product: Product) {
+  const sizes = sizesOf(product).filter((s) => stockOf(product, s) > 0);
+  if (!sizes.length) return "Agotada";
+  if (sizes.length === 1) return sizeLabel(sizes[0]);
+  return `Tallas ${sizes.join(" · ")}`;
 }

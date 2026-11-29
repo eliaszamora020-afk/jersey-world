@@ -1,15 +1,16 @@
-import { CATEGORY_LABEL, type Product, SIZES, TYPE_LABEL } from "@/data/products";
+import { CATEGORY_LABEL, isOnSale, type Product, SIZES, TYPE_LABEL } from "@/data/products";
 import { formatPrice } from "./format";
 
 // Filtros del catálogo. Viven en la URL (?equipo=merengue&talla=M) para poder
 // compartir una búsqueda por WhatsApp y que el servidor la pinte ya filtrada.
 
-export type Group = "categoria" | "equipo" | "liga" | "temporada" | "tipo" | "talla";
+export type Group = "oferta" | "categoria" | "equipo" | "liga" | "temporada" | "tipo" | "talla";
 export type Sort = "destacados" | "precio-asc" | "precio-desc" | "nuevos";
 
 export type Filters = Record<Group, string[]> & { precio: string | null; orden: Sort };
 
 export const GROUPS: { id: Group; label: string }[] = [
+  { id: "oferta", label: "Ofertas" },
   { id: "categoria", label: "Producto" },
   { id: "equipo", label: "Equipo" },
   { id: "liga", label: "Liga" },
@@ -26,12 +27,14 @@ export const SORTS: { id: Sort; label: string }[] = [
 ];
 
 export const PRICE_RANGES = [
-  { id: "hasta-1200", label: `Hasta ${formatPrice(1200)}`, min: 0, max: 1200 },
+  { id: "hasta-600", label: `Hasta ${formatPrice(600)}`, min: 0, max: 600 },
+  { id: "600-1200", label: `${formatPrice(600)} – ${formatPrice(1200)}`, min: 600, max: 1200 },
   { id: "1200-1400", label: `${formatPrice(1200)} – ${formatPrice(1400)}`, min: 1200, max: 1400 },
   { id: "mas-1400", label: `Más de ${formatPrice(1400)}`, min: 1400, max: Infinity },
 ] as const;
 
 export const EMPTY_FILTERS: Filters = {
+  oferta: [],
   categoria: [],
   equipo: [],
   liga: [],
@@ -53,6 +56,8 @@ const slug = (text: string) =>
 /** Valores de cada grupo que tiene un producto (la talla solo cuenta si hay stock). */
 function valuesOf(p: Product, group: Group): string[] {
   switch (group) {
+    case "oferta":
+      return isOnSale(p) ? ["liquidacion"] : [];
     case "categoria":
       return [p.category];
     case "equipo":
@@ -69,6 +74,7 @@ function valuesOf(p: Product, group: Group): string[] {
 }
 
 function labelOf(p: Product, group: Group, value: string) {
+  if (group === "oferta") return "Liquidación · L500";
   if (group === "categoria") return capitalize(CATEGORY_LABEL[p.category].many);
   if (group === "equipo") return p.team;
   if (group === "liga") return p.league;

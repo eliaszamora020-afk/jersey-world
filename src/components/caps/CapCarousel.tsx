@@ -16,14 +16,16 @@ const DRAG_THRESHOLD = 6;
 
 type Layout = { radius: number; capW: number; capH: number };
 
-function layoutFor(width: number): Layout {
+/** El radio crece con la cantidad de gorras para que no se amontonen en el anillo. */
+function layoutFor(width: number, count: number): Layout {
+  const spaced = (capW: number, gap: number) => (capW * gap * count) / (Math.PI * 2);
   if (width < 768) {
     // Celular: una gorra al frente y las vecinas asomándose por los lados
     const capW = Math.min(220, width * 0.52);
-    return { capW, capH: capW * 0.78, radius: capW * 2.2 };
+    return { capW, capH: capW * 0.78, radius: Math.max(capW * 2.2, spaced(capW, 1.1)) };
   }
   const capW = Math.min(290, width * 0.2);
-  return { capW, capH: capW * 0.78, radius: Math.min(740, width * 0.5) };
+  return { capW, capH: capW * 0.78, radius: Math.max(Math.min(740, width * 0.5), spaced(capW, 1.15)) };
 }
 
 /** Física del anillo, fuera de React: se escribe directo en el DOM en cada cuadro. */
@@ -59,7 +61,7 @@ export function CapCarousel({ caps }: { caps: Product[] }) {
   const ring = useRef<HTMLDivElement>(null);
   const floor = useRef<HTMLDivElement>(null);
   const items = useRef<(HTMLLIElement | null)[]>([]);
-  const layout = useRef<Layout>(layoutFor(1200));
+  const layout = useRef<Layout>(layoutFor(1200, caps.length));
   const frontRef = useRef(0);
   const m = useRef<Motion>({
     pos: 0,
@@ -97,7 +99,7 @@ export function CapCarousel({ caps }: { caps: Product[] }) {
     const s = m.current;
 
     const resize = () => {
-      layout.current = layoutFor(el.clientWidth);
+      layout.current = layoutFor(el.clientWidth, n);
       const { capW, capH, radius } = layout.current;
       el.style.setProperty("--cap-w", `${capW}px`);
       el.style.setProperty("--cap-h", `${capH}px`);
@@ -158,7 +160,9 @@ export function CapCarousel({ caps }: { caps: Product[] }) {
       }
 
       // El anillo completo se inclina hacia el puntero; el piso gira con las gorras
-      ring.current!.style.transform = `translateZ(${-radius}px) rotateX(${(-9 + s.tiltX).toFixed(2)}deg) rotateY(${s.tiltY.toFixed(2)}deg)`;
+      // Inclinación base según el radio: la gorra del frente baja siempre ~90 px, sin importar cuántas haya
+      const tilt = -Math.atan2(90, radius) * (180 / Math.PI);
+      ring.current!.style.transform = `translateZ(${-radius}px) rotateX(${(tilt + s.tiltX).toFixed(2)}deg) rotateY(${s.tiltY.toFixed(2)}deg)`;
       floor.current!.style.transform = `translate(-50%, -50%) translateY(${(capH * 0.62).toFixed(1)}px) rotateX(90deg) rotateZ(${(base * 57.3).toFixed(2)}deg)`;
 
       const idx = ((Math.round(s.pos) % n) + n) % n;
@@ -261,7 +265,7 @@ export function CapCarousel({ caps }: { caps: Product[] }) {
         onPointerCancel={endDrag}
         onPointerEnter={(e) => e.pointerType === "mouse" && (m.current.hover = true)}
         onPointerLeave={onPointerLeave}
-        className="relative h-[360px] cursor-grab touch-pan-y select-none overflow-hidden [perspective:760px] [perspective-origin:50%_38%] active:cursor-grabbing md:h-[520px] md:[perspective:1700px]"
+        className="relative h-[390px] cursor-grab touch-pan-y select-none overflow-hidden [perspective:760px] [perspective-origin:50%_38%] active:cursor-grabbing md:h-[580px] md:[perspective:1700px]"
         style={{ ["--cap-glow" as string]: caps[0].color }}
       >
         {/* Luz del color de la gorra del frente */}

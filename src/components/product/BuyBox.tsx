@@ -1,7 +1,7 @@
 "use client";
 
 import { type MouseEvent, useEffect, useRef, useState } from "react";
-import { type Product, type Size, sizeLabel, sizesOf, stockOf } from "@/data/products";
+import { isOnSale, type Product, type Size, sizeLabel, sizesOf, stockOf } from "@/data/products";
 import { flyToCart } from "@/lib/flyToCart";
 import { formatPrice } from "@/lib/format";
 import { productInquiry } from "@/lib/whatsapp";
@@ -20,6 +20,7 @@ export function BuyBox({ product }: { product: Product }) {
   // Talla única (gorras): ya viene elegida y no se muestra el selector
   const single = sizes.length === 1;
   const isJersey = product.category === "camisa";
+  const onSale = isOnSale(product);
   const soldOut = sizes.every((s) => !stockOf(product, s));
   const [size, setSize] = useState<Size | null>(single && !soldOut ? sizes[0] : null);
   const [notice, setNotice] = useState<Notice>(null);
@@ -136,7 +137,8 @@ export function BuyBox({ product }: { product: Product }) {
         {help}
       </p>
 
-      {isJersey && (
+      {/* Las de liquidación se venden tal cual (varias ya traen nombre y número) */}
+      {isJersey && !onSale && (
         <Personalize
           product={product}
           enabled={personalize}
@@ -172,7 +174,7 @@ export function BuyBox({ product }: { product: Product }) {
         <WhatsIcon />
         Preguntar por WhatsApp
       </a>
-      <p className="mt-3 text-sm text-muted">Envío a todo Honduras · {isJersey ? "Cambio de talla en 7 días" : "Cambio en 7 días si está sin usar"}</p>
+      <p className="mt-3 text-sm text-muted">Envío a todo Honduras · {onSale ? "Liquidación: unidades y tallas únicas" : isJersey ? "Cambio de talla en 7 días" : "Cambio en 7 días si está sin usar"}</p>
 
       {/* Barra fija en celular */}
       <div

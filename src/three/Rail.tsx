@@ -43,7 +43,9 @@ const smoothstep = (a: number, b: number, x: number) => {
 
 export function Rail({ products, active, open, reducedMotion, lite, onSelect, onActiveChange, onReady }: Props) {
   const { gl, invalidate, viewport, size } = useThree();
-  const textures = useTexture(products.map((p) => p.images.front));
+  // En celular el riel usa copias de 512 px (scripts/export-jerseys.py): con muchas camisas
+  // las fotos completas ocupan demasiada memoria de video
+  const textures = useTexture(products.map((p) => (lite ? p.images.front.replace("/images/jerseys/", "/images/jerseys/sm/") : p.images.front)));
 
   // Una geometría y materiales por camisa; la textura define el ancho real.
   const shirts = useMemo(() => {

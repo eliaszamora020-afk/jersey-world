@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { caps, jerseys } from "@/data/products";
+import { caps, isOnSale, jerseys, products } from "@/data/products";
 import { ProductCard } from "@/components/ProductCard";
 import { CapCarousel } from "@/components/caps/CapCarousel";
+import { SaleSection } from "@/components/SaleSection";
 import { TrustStrip } from "@/components/TrustStrip";
 import { VestidorHero } from "@/components/vestidor/VestidorHero";
 import { Marquee } from "@/components/motion/Marquee";
@@ -9,13 +10,17 @@ import { PageTransition } from "@/components/motion/PageTransition";
 import { Reveal } from "@/components/motion/Reveal";
 
 export default function Home() {
-  const launches = [...jerseys].sort((a, b) => Number(b.badge === "Nuevo") - Number(a.badge === "Nuevo")).slice(0, 4);
+  const launches = [...jerseys.filter((p) => !isOnSale(p))].sort((a, b) => Number(b.badge === "Nuevo") - Number(a.badge === "Nuevo")).slice(0, 4);
 
   return (
     <PageTransition>
       <VestidorHero products={jerseys} />
 
-      <Marquee items={["Envíos a todo Honduras", "Personaliza tu camisa", "Gorras nuevas", "Paga como quieras", "Pedidos por WhatsApp"]} />
+      <Marquee items={["Liquidación: todo a L500", "Envíos a todo Honduras", "Personaliza tu camisa", "Gorras nuevas", "Pedidos por WhatsApp"]} />
+
+      <Reveal>
+        <SaleSection products={products.filter(isOnSale)} />
+      </Reveal>
 
       <Reveal>
         <section id="lanzamientos" aria-labelledby="lanzamientos-titulo" className="mx-auto max-w-[1400px] px-5 py-20 md:px-10 md:py-28">

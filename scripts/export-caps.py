@@ -29,6 +29,17 @@ NAMES = {
     "10.png": "toros-11-palmeras",
     "11.png": "flechas-edicion-mexico",
     "12.png": "papaya-edicion-australia",
+    # Liquidación de fin de año (fotos del PDF recortadas; c14 y c18 son fotos oficiales)
+    "c-p01-limpia.png": "los-angeles-dodgers-rosa",
+    "c-p04-limpia.png": "mercedes-amg-trucker-azul",
+    "c-p05-limpia.png": "mercedes-amg-estampado-azul",
+    "c-p08-limpia.png": "mclaren-papaya-parches",
+    "c14-limpia.png": "ferrari-fan-rosso-corsa",
+    "c18-limpia.png": "mclaren-repreve-2023",
+    "c-p12-limpia.png": "red-bull-racing-crema-rosa",
+    "c-p13-limpia.png": "mclaren-miami-ilustrada",
+    "c-p21-limpia.png": "red-bull-max-verstappen-tropical",
+    "c-p22-limpia.png": "max-verstappen-world-champion",
 }
 
 OUT.mkdir(parents=True, exist_ok=True)

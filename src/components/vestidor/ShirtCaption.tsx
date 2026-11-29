@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { type Product, SIZES, TYPE_LABEL, totalStock } from "@/data/products";
+import { type Product, sizesOf, stockOf, TYPE_LABEL, totalStock } from "@/data/products";
 import { formatPrice } from "@/lib/format";
 import { productInquiry } from "@/lib/whatsapp";
 
@@ -38,11 +38,11 @@ export function ShirtCaption({ products, active, open, onPrev, onNext, onOpen, o
             <div className="mt-4">
               <p className="sr-only">Tallas disponibles:</p>
               <ul className="flex gap-1.5">
-                {SIZES.map((s) => (
+                {sizesOf(p).map((s) => (
                   <li
                     key={s}
-                    className={`grid h-9 w-11 place-items-center border font-display text-sm font-extrabold ${
-                      p.stock[s] ? "border-chalk/40" : "border-line text-muted/60 line-through"
+                    className={`grid h-9 min-w-11 px-1.5 place-items-center border font-display text-sm font-extrabold ${
+                      stockOf(p, s) ? "border-chalk/40" : "border-line text-muted/60 line-through"
                     }`}
                   >
                     {s}
