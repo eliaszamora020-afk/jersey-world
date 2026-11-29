@@ -19,10 +19,6 @@ export default function Home() {
       <Marquee items={["Liquidación: todo a L500", "Envíos a todo Honduras", "Personaliza tu camisa", "Gorras nuevas", "Pedidos por WhatsApp"]} />
 
       <Reveal>
-        <SaleSection products={products.filter(isOnSale)} />
-      </Reveal>
-
-      <Reveal>
         <section id="lanzamientos" aria-labelledby="lanzamientos-titulo" className="mx-auto max-w-[1400px] px-5 py-20 md:px-10 md:py-28">
           <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
             <h2 id="lanzamientos-titulo" data-reveal="title" className="font-display text-[clamp(2.75rem,11vw,4.5rem)] font-black uppercase leading-[0.85]">
@@ -59,6 +55,10 @@ export default function Home() {
             <CapCarousel caps={caps} />
           </div>
         </section>
+      </Reveal>
+
+      <Reveal>
+        <SaleSection products={products.filter(isOnSale)} />
       </Reveal>
 
       <Reveal>
