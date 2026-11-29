@@ -8,6 +8,7 @@ export function ProductDetails({ product }: { product: Product }) {
     [product.category === "gorra" ? "Categoría" : "Liga", product.league],
     ["Temporada", product.season],
     ["Tipo", TYPE_LABEL[product.type]],
+    ...(product.fit ? [["Modelo", product.fit]] : []),
   ];
   const sections = [
     {
