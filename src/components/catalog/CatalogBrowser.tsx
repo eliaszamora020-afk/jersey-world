@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Product } from "@/data/products";
-import { activeCount, applyFilters, EMPTY_FILTERS, facetCounts, type Filters, type Group, type Option, toQuery } from "@/lib/catalog";
+import { activeCount, applyFilters, countLabel, EMPTY_FILTERS, facetCounts, type Filters, type Group, type Option, toQuery } from "@/lib/catalog";
 import { ProductCard } from "@/components/ProductCard";
 import { Flip, gsap, MOTION_OK } from "@/lib/gsap";
 import { ActiveFilters } from "./ActiveFilters";
@@ -46,13 +46,12 @@ export function CatalogBrowser({ products, options, initialFilters }: Props) {
     window.history.replaceState(null, "", q ? `?${q}` : window.location.pathname);
   };
   const clear = () => update({ ...EMPTY_FILTERS, orden: filters.orden });
-  const plural = (n: number) => `${n} ${n === 1 ? "camisa" : "camisas"}`;
 
   return (
     <>
       <div className="sticky top-16 z-30 -mx-5 mt-8 flex items-center justify-between gap-3 border-y border-line bg-ink/90 px-5 py-3 backdrop-blur md:static md:mx-0 md:bg-transparent md:px-0 md:backdrop-blur-none">
         <p className="whitespace-nowrap text-sm text-muted" aria-live="polite">
-          <span className="font-semibold text-chalk">{plural(list.length)}</span>
+          <span className="font-semibold text-chalk">{countLabel(list.length, filters)}</span>
           {nActive > 0 && <span className="max-md:sr-only"> con tus filtros</span>}
         </p>
         <div className="flex items-center gap-2">
@@ -78,7 +77,7 @@ export function CatalogBrowser({ products, options, initialFilters }: Props) {
         {list.length > 0 ? (
           <section aria-labelledby="resultados-titulo">
             <h2 id="resultados-titulo" className="sr-only">
-              Camisas
+              Productos
             </h2>
             <ul ref={grid} className="grid grid-cols-2 gap-x-4 gap-y-10 md:gap-x-6 lg:grid-cols-3">
               {list.map((p, i) => (
@@ -97,7 +96,7 @@ export function CatalogBrowser({ products, options, initialFilters }: Props) {
         open={sheetOpen}
         onClose={() => setSheetOpen(false)}
         onClear={clear}
-        resultLabel={`Ver ${plural(list.length)}`}
+        resultLabel={`Ver ${countLabel(list.length, filters)}`}
         canClear={nActive > 0}
       >
         <FilterGroups filters={filters} options={options} counts={counts} onChange={update} />

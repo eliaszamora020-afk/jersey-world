@@ -21,7 +21,7 @@ export function ProductCard({ product, eager = false }: { product: Product; eage
         <ViewTransition name={`camisa-${product.slug}`}>
           <Image
             src={product.images.front}
-            alt={`Camisa ${product.name}, vista frontal`}
+            alt={`${product.category === "gorra" ? "Gorra" : "Camisa"} ${product.name}, vista frontal`}
             fill
             preload={eager}
             loading={eager ? "eager" : "lazy"}

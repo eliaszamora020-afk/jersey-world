@@ -16,7 +16,7 @@ export function CartButton() {
       type="button"
       onClick={open}
       data-cart-button
-      aria-label={shown ? `Carrito, ${shown} ${shown === 1 ? "camisa" : "camisas"}` : "Carrito vacío"}
+      aria-label={shown ? `Carrito, ${shown} ${shown === 1 ? "producto" : "productos"}` : "Carrito vacío"}
       className="flex h-10 items-center gap-2 rounded-full border border-chalk/20 bg-ink/40 px-4 font-display text-sm font-extrabold uppercase tracking-[0.12em] backdrop-blur transition-colors hover:border-gold hover:text-gold"
     >
       <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Product } from "@/data/products";
+
+const DEFAULT_PRINT = { fill: "#f4efe6", outline: "#0b0a09" };
 import type { Customization } from "@/lib/customization";
 import { drawBackPrint } from "@/lib/drawBackPrint";
 
@@ -33,7 +35,7 @@ export function BackPreview({ product, custom }: { product: Product; custom: Cus
     const ctx = el.getContext("2d")!;
     ctx.scale(dpr, dpr);
     ctx.drawImage(image, 0, 0, w, h);
-    drawBackPrint(ctx, w, h, custom, product.print, fontFamily);
+    drawBackPrint(ctx, w, h, custom, product.print ?? DEFAULT_PRINT, fontFamily);
   }, [image, fontFamily, custom, product.print]);
 
   const label = [custom.name.trim(), custom.number].filter(Boolean).join(" ");

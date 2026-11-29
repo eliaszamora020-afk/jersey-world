@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { store } from "@/config/store";
 import { getProduct, products, totalStock, TYPE_LABEL } from "@/data/products";
+
+const kindOf = (category: string) => (category === "gorra" ? "Gorra" : "Camisa de fútbol");
 import { formatPrice } from "@/lib/format";
 import { Breadcrumbs, type Crumb } from "@/components/Breadcrumbs";
 import { BuyBox } from "@/components/product/BuyBox";
@@ -52,7 +54,7 @@ async function ProductDetail({ params }: { params: PageProps<"/producto/[slug]">
         "@type": "Product",
         name: product.name,
         image: [product.images.front, product.images.back].filter(Boolean).map((src) => `${store.url}${src}`),
-        category: `Camisa de fútbol ${TYPE_LABEL[product.type].toLowerCase()}`,
+        category: `${kindOf(product.category)} · ${TYPE_LABEL[product.type].toLowerCase()}`,
         brand: { "@type": "Brand", name: store.name },
         offers: {
           "@type": "Offer",
@@ -82,7 +84,7 @@ async function ProductDetail({ params }: { params: PageProps<"/producto/[slug]">
 
         <div className="mt-5 grid gap-8 md:mt-8 md:grid-cols-[1.15fr_1fr] md:gap-14">
           <div className="-mx-5 md:mx-0">
-            <ProductMedia product={product} views={views} versions={products.filter((p) => p.team === product.team)} />
+            <ProductMedia product={product} views={views} versions={products.filter((p) => p.team === product.team && p.category === product.category)} />
           </div>
 
           <div>

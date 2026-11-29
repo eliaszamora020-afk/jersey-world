@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { sizeLabel } from "@/data/products";
 import { lineKey, type ResolvedLine } from "@/lib/cart";
 import { CUSTOM_PRICE, customLabel } from "@/lib/customization";
 import { formatPrice } from "@/lib/format";
@@ -18,7 +19,7 @@ export function CartLines({ lines, onNavigate }: { lines: ResolvedLine[]; onNavi
       {lines.map(({ product, size, qty, custom, total }) => {
         const id = { slug: product.slug, size, custom };
         const max = lineMax(rawLines, id);
-        const label = `${product.name}, talla ${size}${custom ? `, con ${customLabel(custom)}` : ""}`;
+        const label = `${product.name}, ${sizeLabel(size).toLowerCase()}${custom ? `, con ${customLabel(custom)}` : ""}`;
         return (
           <li key={lineKey({ product, size, custom })} className="flex gap-4 py-4">
             <Link
@@ -39,7 +40,7 @@ export function CartLines({ lines, onNavigate }: { lines: ResolvedLine[]; onNavi
                   >
                     {product.name}
                   </Link>
-                  <p className="text-sm text-muted">Talla {size}</p>
+                  <p className="text-sm text-muted">{sizeLabel(size)}</p>
                   {custom && (
                     <p className="mt-0.5 text-sm">
                       <span className="font-display font-extrabold uppercase tracking-wide text-gold">{customLabel(custom)}</span>
@@ -81,7 +82,7 @@ export function CartLines({ lines, onNavigate }: { lines: ResolvedLine[]; onNavi
                   Quitar
                 </button>
               </div>
-              {qty >= max && <p className="mt-1 text-xs text-gold">Máximo disponible en talla {size}</p>}
+              {qty >= max && <p className="mt-1 text-xs text-gold">Máximo disponible{size === "Única" ? "" : ` en talla ${size}`}</p>}
             </div>
           </li>
         );

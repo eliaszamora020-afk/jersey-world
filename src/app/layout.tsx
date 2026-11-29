@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(store.url),
   title: { default: `${store.name} — ${store.tagline}`, template: `%s | ${store.name}` },
   description:
-    "Camisas de fútbol locales, visitas, alternas y ediciones especiales. Envíos a todo Honduras y pedidos por WhatsApp.",
+    "Camisas de fútbol y gorras de automovilismo. Envíos a todo Honduras y pedidos por WhatsApp.",
   openGraph: { siteName: store.name, locale: "es_HN", type: "website" },
 };
 

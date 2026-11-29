@@ -1,15 +1,16 @@
-import { type Product, SIZES, TYPE_LABEL } from "@/data/products";
+import { CATEGORY_LABEL, type Product, SIZES, TYPE_LABEL } from "@/data/products";
 import { formatPrice } from "./format";
 
 // Filtros del catálogo. Viven en la URL (?equipo=merengue&talla=M) para poder
 // compartir una búsqueda por WhatsApp y que el servidor la pinte ya filtrada.
 
-export type Group = "equipo" | "liga" | "temporada" | "tipo" | "talla";
+export type Group = "categoria" | "equipo" | "liga" | "temporada" | "tipo" | "talla";
 export type Sort = "destacados" | "precio-asc" | "precio-desc" | "nuevos";
 
 export type Filters = Record<Group, string[]> & { precio: string | null; orden: Sort };
 
 export const GROUPS: { id: Group; label: string }[] = [
+  { id: "categoria", label: "Producto" },
   { id: "equipo", label: "Equipo" },
   { id: "liga", label: "Liga" },
   { id: "temporada", label: "Temporada" },
@@ -31,6 +32,7 @@ export const PRICE_RANGES = [
 ] as const;
 
 export const EMPTY_FILTERS: Filters = {
+  categoria: [],
   equipo: [],
   liga: [],
   temporada: [],
@@ -51,6 +53,8 @@ const slug = (text: string) =>
 /** Valores de cada grupo que tiene un producto (la talla solo cuenta si hay stock). */
 function valuesOf(p: Product, group: Group): string[] {
   switch (group) {
+    case "categoria":
+      return [p.category];
     case "equipo":
       return [slug(p.team)];
     case "liga":
@@ -60,16 +64,26 @@ function valuesOf(p: Product, group: Group): string[] {
     case "tipo":
       return [p.type];
     case "talla":
-      return SIZES.filter((s) => p.stock[s] > 0);
+      return SIZES.filter((s) => (p.stock[s] ?? 0) > 0);
   }
 }
 
 function labelOf(p: Product, group: Group, value: string) {
+  if (group === "categoria") return capitalize(CATEGORY_LABEL[p.category].many);
   if (group === "equipo") return p.team;
   if (group === "liga") return p.league;
   if (group === "temporada") return p.season;
   if (group === "tipo") return TYPE_LABEL[p.type];
   return value;
+}
+
+const capitalize = (t: string) => t[0].toUpperCase() + t.slice(1);
+
+/** "3 gorras", "1 camisa" o "5 productos" según el filtro de categoría. */
+export function countLabel(n: number, filters: Filters) {
+  const only = filters.categoria.length === 1 ? CATEGORY_LABEL[filters.categoria[0] as Product["category"]] : null;
+  const [one, many] = only ? [only.one, only.many] : ["producto", "productos"];
+  return `${n} ${n === 1 ? one : many}`;
 }
 
 export type Option = { value: string; label: string };
@@ -143,7 +157,7 @@ export function applyFilters(products: Product[], filters: Filters) {
 }
 
 /**
- * Cuántas camisas quedarían al marcar cada opción, respetando los demás filtros.
+ * Cuántos productos quedarían al marcar cada opción, respetando los demás filtros.
  * Así una opción que daría 0 resultados se muestra deshabilitada.
  */
 export function facetCounts(products: Product[], filters: Filters) {

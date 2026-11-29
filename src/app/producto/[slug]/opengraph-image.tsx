@@ -4,7 +4,7 @@ import { OG_SIZE, OG_TYPE, productOgImage } from "@/lib/og";
 
 export const size = OG_SIZE;
 export const contentType = OG_TYPE;
-export const alt = "Camisa de fútbol en Jersey World";
+export const alt = "Producto de Jersey World";
 
 export function generateStaticParams() {
   return products.map((p) => ({ slug: p.slug }));

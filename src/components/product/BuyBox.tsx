@@ -1,7 +1,7 @@
 "use client";
 
 import { type MouseEvent, useEffect, useRef, useState } from "react";
-import { type Product, type Size, SIZES } from "@/data/products";
+import { type Product, type Size, sizeLabel, sizesOf, stockOf } from "@/data/products";
 import { flyToCart } from "@/lib/flyToCart";
 import { formatPrice } from "@/lib/format";
 import { productInquiry } from "@/lib/whatsapp";
@@ -16,7 +16,12 @@ type Notice = "missing-size" | "maxed" | "missing-custom" | null;
 
 /** Selector de talla, stock honesto y botones de compra (+ barra fija en celular). */
 export function BuyBox({ product }: { product: Product }) {
-  const [size, setSize] = useState<Size | null>(null);
+  const sizes = sizesOf(product);
+  // Talla única (gorras): ya viene elegida y no se muestra el selector
+  const single = sizes.length === 1;
+  const isJersey = product.category === "camisa";
+  const soldOut = sizes.every((s) => !stockOf(product, s));
+  const [size, setSize] = useState<Size | null>(single && !soldOut ? sizes[0] : null);
   const [notice, setNotice] = useState<Notice>(null);
   const [ctaVisible, setCtaVisible] = useState(true);
   const sizesRef = useRef<HTMLFieldSetElement>(null);
@@ -47,6 +52,7 @@ export function BuyBox({ product }: { product: Product }) {
   };
 
   const addToCart = (e: MouseEvent<HTMLButtonElement>) => {
+    if (soldOut) return;
     if (!size) return askForSize();
     if (personalize && !isComplete(custom)) {
       setNotice("missing-custom");
@@ -62,29 +68,40 @@ export function BuyBox({ product }: { product: Product }) {
     void flyToCart(product.images.front, from).then(openDrawer);
   };
 
-  const left = size ? product.stock[size] : null;
-  const help =
-    notice === "missing-size"
+  const left = size ? stockOf(product, size) : null;
+  const where = single ? "" : ` en talla ${size}`;
+  const help = soldOut
+    ? "Agotada por ahora. Pregúntanos por WhatsApp cuándo vuelve."
+    : notice === "missing-size"
       ? "Elige tu talla para continuar."
       : notice === "maxed"
-        ? `Ya tienes en tu carrito todas las unidades disponibles en talla ${size}.`
+        ? `Ya tienes en tu carrito todas las unidades disponibles${where}.`
         : left === null
           ? "El punto dorado marca las tallas con pocas unidades."
           : left <= LOW_STOCK
-            ? `¡Quedan solo ${left} en talla ${size}!`
-            : `Talla ${size} disponible.`;
+            ? `¡Quedan solo ${left}${where}!`
+            : single
+              ? "Disponible. Talla única con ajuste trasero."
+              : `Talla ${size} disponible.`;
+  const ctaLabel = soldOut
+    ? "Agotada"
+    : !size
+      ? "Agregar al carrito"
+      : single
+        ? `Agregar al carrito · ${formatPrice(unitPrice)}`
+        : `Agregar talla ${size} · ${formatPrice(unitPrice)}`;
 
   return (
     <div className="mt-8">
-      <fieldset ref={sizesRef} aria-describedby="talla-ayuda">
+      <fieldset ref={sizesRef} aria-describedby="talla-ayuda" hidden={single}>
         <legend className="sr-only">Talla</legend>
         <div className="flex items-center justify-between">
           <span aria-hidden className="font-display text-sm font-extrabold uppercase tracking-[0.18em] text-chalk/80">Talla</span>
-          <SizeGuide />
+          {isJersey && <SizeGuide />}
         </div>
         <div className="mt-3 grid grid-cols-4 gap-2">
-          {SIZES.map((s) => {
-            const stock = product.stock[s];
+          {sizes.map((s) => {
+            const stock = stockOf(product, s);
             return (
               <label key={s} className={stock ? "cursor-pointer" : "cursor-not-allowed"}>
                 <input
@@ -112,36 +129,42 @@ export function BuyBox({ product }: { product: Product }) {
         </div>
       </fieldset>
 
+      {single && (
+        <p className="font-display text-sm font-extrabold uppercase tracking-[0.18em] text-chalk/80">{sizeLabel(sizes[0])} · Ajustable</p>
+      )}
       <p id="talla-ayuda" className={`mt-3 min-h-5 text-sm ${notice === "missing-size" || notice === "maxed" ? "text-gold" : "text-muted"}`} aria-live="polite">
         {help}
       </p>
 
-      <Personalize
-        product={product}
-        enabled={personalize}
-        custom={custom}
-        missing={notice === "missing-custom"}
-        nameRef={nameRef}
-        onToggle={(on) => {
-          setPersonalize(on);
-          setNotice(null);
-        }}
-        onChange={(next) => {
-          setCustom(next);
-          if (notice === "missing-custom") setNotice(null);
-        }}
-      />
+      {isJersey && (
+        <Personalize
+          product={product}
+          enabled={personalize}
+          custom={custom}
+          missing={notice === "missing-custom"}
+          nameRef={nameRef}
+          onToggle={(on) => {
+            setPersonalize(on);
+            setNotice(null);
+          }}
+          onChange={(next) => {
+            setCustom(next);
+            if (notice === "missing-custom") setNotice(null);
+          }}
+        />
+      )}
 
       <button
         ref={ctaRef}
         type="button"
         onClick={addToCart}
-        className="mt-4 flex h-14 w-full items-center justify-center gap-3 bg-gold font-display text-lg font-black uppercase tracking-wider text-ink transition-colors hover:bg-chalk"
+        disabled={soldOut}
+        className="mt-4 flex h-14 w-full items-center justify-center gap-3 bg-gold font-display text-lg font-black uppercase tracking-wider text-ink transition-colors hover:bg-chalk disabled:cursor-not-allowed disabled:bg-line disabled:text-muted"
       >
-        {size ? `Agregar talla ${size} · ${formatPrice(unitPrice)}` : "Agregar al carrito"}
+        {ctaLabel}
       </button>
       <a
-        href={productInquiry(product.name, size ?? undefined)}
+        href={productInquiry(product.name, size ?? undefined, isJersey ? "la camisa" : "la gorra")}
         target="_blank"
         rel="noopener noreferrer"
         className="mt-2 flex h-12 items-center justify-center gap-2 border border-chalk/25 font-display text-base font-extrabold uppercase tracking-wider transition-colors hover:border-whatsapp hover:text-whatsapp"
@@ -149,7 +172,7 @@ export function BuyBox({ product }: { product: Product }) {
         <WhatsIcon />
         Preguntar por WhatsApp
       </a>
-      <p className="mt-3 text-sm text-muted">Envío a todo Honduras · Cambio de talla en 7 días</p>
+      <p className="mt-3 text-sm text-muted">Envío a todo Honduras · {isJersey ? "Cambio de talla en 7 días" : "Cambio en 7 días si está sin usar"}</p>
 
       {/* Barra fija en celular */}
       <div
@@ -164,16 +187,17 @@ export function BuyBox({ product }: { product: Product }) {
           <p className="truncate font-display text-base font-extrabold uppercase leading-tight">{product.name}</p>
           <p className="text-sm text-gold">
             {formatPrice(unitPrice)}
-            {size && <span className="text-muted"> · Talla {size}</span>}
+            {size && !single && <span className="text-muted"> · Talla {size}</span>}
           </p>
         </div>
         <button
           type="button"
           onClick={addToCart}
+          disabled={soldOut}
           tabIndex={ctaVisible ? -1 : 0}
           className="h-12 bg-gold px-5 font-display text-base font-black uppercase tracking-wider text-ink"
         >
-          {size ? "Agregar" : "Elegir talla"}
+          {soldOut ? "Agotada" : size ? "Agregar" : "Elegir talla"}
         </button>
       </div>
     </div>

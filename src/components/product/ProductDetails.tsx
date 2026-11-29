@@ -5,14 +5,14 @@ import { POLICIES } from "@/data/policies";
 export function ProductDetails({ product }: { product: Product }) {
   const facts = [
     ["Equipo", product.team],
-    ["Liga", product.league],
+    [product.category === "gorra" ? "Categoría" : "Liga", product.league],
     ["Temporada", product.season],
     ["Tipo", TYPE_LABEL[product.type]],
   ];
   const sections = [
     {
       id: "detalles",
-      title: "Detalles de la camisa",
+      title: product.category === "gorra" ? "Detalles de la gorra" : "Detalles de la camisa",
       body: (
         <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
           {facts.map(([k, v]) => (

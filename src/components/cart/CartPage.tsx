@@ -20,7 +20,7 @@ export function CartPage() {
   if (!lines.length) {
     return (
       <div className="flex min-h-[50dvh] flex-col items-start justify-center gap-6 md:items-center md:text-center">
-        <p className="text-lg text-muted">Todavía no agregaste camisas.</p>
+        <p className="text-lg text-muted">Todavía no agregaste nada.</p>
         <Link
           href="/catalogo"
           className="flex h-12 items-center bg-gold px-8 font-display text-base font-black uppercase tracking-wider text-ink hover:bg-chalk"
@@ -37,7 +37,7 @@ export function CartPage() {
 
   return (
     <div className="grid gap-10 md:grid-cols-[1fr_380px] md:gap-14">
-      <section aria-label="Camisas en tu carrito">
+      <section aria-label="Productos en tu carrito">
         <CartLines lines={lines} />
       </section>
 
@@ -70,7 +70,7 @@ export function CartPage() {
           Ir a pagar
         </Link>
         <Link href="/catalogo" className="mt-3 block text-center text-sm text-chalk/80 underline-offset-4 hover:underline">
-          Seguir viendo camisas
+          Seguir comprando
         </Link>
       </aside>
     </div>

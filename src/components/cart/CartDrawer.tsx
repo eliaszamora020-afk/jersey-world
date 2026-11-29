@@ -45,7 +45,7 @@ export function CartDrawer() {
 
         {lines.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-5 px-5 py-16 text-center">
-            <p className="text-muted">Todavía no agregaste camisas.</p>
+            <p className="text-muted">Todavía no agregaste nada.</p>
             <Link
               href="/catalogo"
               onClick={close}

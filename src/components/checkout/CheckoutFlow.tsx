@@ -93,7 +93,7 @@ export function CheckoutFlow() {
         {/* Resumen plegable en celular, arriba del formulario */}
         <details className="mb-8 border border-line bg-ink-2 md:hidden">
           <summary className="flex h-14 cursor-pointer list-none items-center justify-between px-4 [&::-webkit-details-marker]:hidden">
-            <span className="text-sm">Ver resumen ({lines.length === 1 ? "1 camisa" : `${lines.length} camisas`})</span>
+            <span className="text-sm">Ver resumen ({lines.length === 1 ? "1 producto" : `${lines.length} productos`})</span>
             <span className="font-display text-xl font-extrabold">{formatPrice(total)}</span>
           </summary>
           <div className="px-4 pb-4">

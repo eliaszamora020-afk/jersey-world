@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/* Color de la luz del carrusel de gorras: registrado para que la transición sea suave */
+@property --cap-glow {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f3c13a;
+}
+
 @theme {
   --color-ink: #0b0a09;
   --color-ink-2: #15120f;

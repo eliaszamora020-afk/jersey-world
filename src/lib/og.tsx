@@ -22,7 +22,7 @@ async function asJpeg(image: ImageResponse) {
   });
 }
 
-/** PNG de la camisa (assets/og, generado con scripts/build-og-assets.py) como data URL. */
+/** PNG de la camisa o gorra (assets/og, generado con scripts/build-og-assets.py) como data URL. */
 async function jerseyPng(product: Product) {
   const file = product.images.front.split("/").pop()!.replace(/\.webp$/, ".png");
   const data = await readFile(join(process.cwd(), "assets/og", file));
@@ -48,8 +48,13 @@ export async function productOgImage(product: Product) {
           alignItems: "center",
         }}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse solo acepta <img> */}
-        <img src={src} height={540} alt="" style={{ marginRight: 48 }} />
+        {product.category === "gorra" ? (
+          // eslint-disable-next-line @next/next/no-img-element -- ImageResponse solo acepta <img>
+          <img src={src} width={560} alt="" style={{ marginRight: 48 }} />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element -- ImageResponse solo acepta <img>
+          <img src={src} height={540} alt="" style={{ marginRight: 48 }} />
+        )}
         <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
           <div style={{ fontSize: 30, color: GOLD, letterSpacing: 6, textTransform: "uppercase", fontWeight: 700 }}>
             {`${TYPE_LABEL[product.type]} · ${product.season}`}

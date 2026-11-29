@@ -66,7 +66,7 @@ export function OrderConfirmation() {
       </section>
 
       <Link href="/catalogo" className="mt-8 inline-block text-chalk/80 underline-offset-4 hover:text-gold hover:underline">
-        Seguir viendo camisas
+        Seguir comprando
       </Link>
     </div>
   );

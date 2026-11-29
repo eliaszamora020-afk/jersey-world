@@ -6,7 +6,7 @@ import { Reveal } from "@/components/motion/Reveal";
 function related(product: Product, limit = 4) {
   const score = (p: Product) => (p.team === product.team ? 2 : 0) + (p.type === product.type ? 1 : 0);
   return products
-    .filter((p) => p.slug !== product.slug && score(p) > 0)
+    .filter((p) => p.slug !== product.slug && p.category === product.category && score(p) > 0)
     .sort((a, b) => score(b) - score(a))
     .slice(0, limit);
 }

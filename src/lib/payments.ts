@@ -40,7 +40,7 @@ export const PAYMENT_METHODS: PaymentMethod[] = [
   {
     id: "contra-entrega",
     label: "Pago contra entrega",
-    description: "Pagas en efectivo cuando recibes tu camisa.",
+    description: "Pagas en efectivo cuando recibes tu pedido.",
     unavailableReason: (c) => (isMetro(c.department) ? null : "Solo en Tegucigalpa y San Pedro Sula."),
     complete: viaWhatsApp("Contra entrega (efectivo)"),
   },

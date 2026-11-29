@@ -7,7 +7,7 @@ import { PageTransition } from "@/components/motion/PageTransition";
 
 export const metadata: Metadata = {
   title: "Catálogo",
-  description: "Camisas de fútbol locales, visitas, alternas y ediciones especiales. Filtra por equipo, liga, temporada, talla y precio.",
+  description: "Camisas de fútbol y gorras de automovilismo. Filtra por producto, equipo, liga, temporada, talla y precio.",
   alternates: { canonical: "/catalogo" },
 };
 
