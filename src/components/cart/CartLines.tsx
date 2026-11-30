@@ -85,7 +85,11 @@ export function CartLines({ lines, onNavigate }: { lines: ResolvedLine[]; onNavi
                   Quitar
                 </button>
               </div>
-              {qty >= max && <p className="mt-1 text-xs text-gold">Máximo disponible{size === "Única" ? "" : ` en talla ${size}`}</p>}
+              {qty >= max && (
+                <p className="mt-1 text-xs text-gold">
+                  {max === 1 ? "Unidad única" : `Máximo disponible${size === "Única" ? "" : ` en talla ${size}`}`}
+                </p>
+              )}
             </div>
           </li>
         );

@@ -12,7 +12,7 @@ import { SizeGuide } from "./SizeGuide";
 
 const LOW_STOCK = 3;
 
-type Notice = "missing-size" | "maxed" | "missing-custom" | null;
+type Notice = "missing-size" | "missing-custom" | null;
 
 /** Selector de talla, stock honesto y botones de compra (+ barra fija en celular). */
 export function BuyBox({ product }: { product: Product }) {
@@ -61,7 +61,8 @@ export function BuyBox({ product }: { product: Product }) {
       nameRef.current?.focus({ preventScroll: true });
       return;
     }
-    if (inCart >= stockCap(product.slug, size)) return setNotice("maxed");
+    // Ya tiene en el carrito todas las unidades de esa talla: el botón lleva al carrito
+    if (full) return openDrawer();
     add({ slug: product.slug, size, custom: personalize ? { name: custom.name.trim(), number: custom.number } : undefined });
     // Vuela desde la foto de la galería si está a la vista; si no, desde el botón tocado
     const photo = document.querySelector("[data-fly-source]")?.getBoundingClientRect();
@@ -70,13 +71,17 @@ export function BuyBox({ product }: { product: Product }) {
   };
 
   const left = size ? stockOf(product, size) : null;
+  const full = size ? inCart >= stockCap(product.slug, size) : false;
+  const cap = sizes[0] === "Única";
   const where = single ? "" : ` en talla ${size}`;
   const help = soldOut
     ? "Agotada por ahora. Pregúntanos por WhatsApp cuándo vuelve."
     : notice === "missing-size"
       ? "Elige tu talla para continuar."
-      : notice === "maxed"
-        ? `Ya tienes en tu carrito todas las unidades disponibles${where}.`
+      : full
+        ? left === 1
+          ? `Ya tienes en tu carrito la única unidad${where}.`
+          : `Ya tienes en tu carrito todas las unidades disponibles${where}.`
         : left === null
           ? "El punto dorado marca las tallas con pocas unidades."
           : `${
@@ -84,13 +89,15 @@ export function BuyBox({ product }: { product: Product }) {
                 ? left === 1
                   ? `¡Última unidad${where}!`
                   : `¡Quedan solo ${left}${where}!`
-                : single
+                : cap
                   ? "Disponible. Talla única con ajuste trasero."
                   : `Talla ${size} disponible.`
             }${size && sizeNote(product, size) ? ` Viene estampada ${sizeNote(product, size)}.` : ""}`;
   const ctaLabel = soldOut
     ? "Agotada"
-    : !size
+    : full
+      ? "Ya está en tu carrito · Ver carrito"
+      : !size
       ? "Agregar al carrito"
       : single
         ? `Agregar al carrito · ${formatPrice(unitPrice)}`
@@ -135,9 +142,12 @@ export function BuyBox({ product }: { product: Product }) {
       </fieldset>
 
       {single && (
-        <p className="font-display text-sm font-extrabold uppercase tracking-[0.18em] text-chalk/80">{sizeLabel(sizes[0])} · Ajustable</p>
+        <p className="font-display text-sm font-extrabold uppercase tracking-[0.18em] text-chalk/80">
+          {sizeLabel(sizes[0])}
+          {cap && " · Ajustable"}
+        </p>
       )}
-      <p id="talla-ayuda" className={`mt-3 min-h-5 text-sm ${notice === "missing-size" || notice === "maxed" ? "text-gold" : "text-muted"}`} aria-live="polite">
+      <p id="talla-ayuda" className={`mt-3 min-h-5 text-sm ${notice === "missing-size" || full ? "text-gold" : "text-muted"}`} aria-live="polite">
         {help}
       </p>
 
@@ -203,7 +213,7 @@ export function BuyBox({ product }: { product: Product }) {
           tabIndex={ctaVisible ? -1 : 0}
           className="h-12 bg-gold px-5 font-display text-base font-black uppercase tracking-wider text-ink"
         >
-          {soldOut ? "Agotada" : size ? "Agregar" : "Elegir talla"}
+          {soldOut ? "Agotada" : full ? "Ver carrito" : size ? "Agregar" : "Elegir talla"}
         </button>
       </div>
     </div>
