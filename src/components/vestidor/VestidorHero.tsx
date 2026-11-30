@@ -106,7 +106,7 @@ export function VestidorHero({ products }: { products: Product[] }) {
 
       <header ref={header} className="pointer-events-none absolute inset-x-0 top-0 mx-auto max-w-[1400px] px-5 pt-24 md:px-10 md:pt-28">
         <p className="animate-rise font-display text-xs font-extrabold uppercase tracking-[0.32em] text-gold md:text-sm">
-          Nuevos ingresos · Temporada 24/25
+          Nuevos ingresos · Temporada 26/27
         </p>
         <h1 aria-label="El vestidor" className="mt-2 font-display text-[clamp(3.6rem,13vw,10rem)] font-black uppercase leading-[0.78]">
           {/* Letra por letra, como jugadores saliendo del túnel */}
