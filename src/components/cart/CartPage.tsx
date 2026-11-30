@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SEND_ORDER_NOTE, SendOrderButton } from "@/components/checkout/SendOrderButton";
 import { useMemo } from "react";
 import { SHIPPING, shippingCost } from "@/config/shipping";
 import { resolveLines, subtotalOf } from "@/lib/cart";
@@ -63,12 +64,8 @@ export function CartPage() {
             {formatPrice(SHIPPING.metroCost)} en Tegucigalpa y San Pedro Sula, {formatPrice(SHIPPING.nationalCost)} en el resto del país.
           </p>
         )}
-        <Link
-          href="/checkout"
-          className="mt-6 flex h-14 items-center justify-center bg-gold font-display text-lg font-black uppercase tracking-wider text-ink transition-colors hover:bg-chalk"
-        >
-          Ir a pagar
-        </Link>
+        <SendOrderButton className="mt-6" />
+        <p className="mt-2 text-xs text-muted">{SEND_ORDER_NOTE}</p>
         <Link href="/catalogo" className="mt-3 block text-center text-sm text-chalk/80 underline-offset-4 hover:underline">
           Seguir comprando
         </Link>

@@ -1,7 +1,7 @@
 import type { Department } from "@/data/honduras";
 import { WEB_ORDER_TAG } from "./whatsapp";
 import { getProduct, type Size, sizeLabel, sizeNote } from "@/data/products";
-import { shippingCost } from "@/config/shipping";
+import { SHIPPING, shippingCost } from "@/config/shipping";
 import { store } from "@/config/store";
 import { type ResolvedLine, subtotalOf } from "./cart";
 import { type Customization, customLabel } from "./customization";
@@ -40,7 +40,8 @@ function orderId() {
 
 export function buildOrder(lines: ResolvedLine[], customer: Customer, payment: PaymentMethodId): Order {
   const subtotal = subtotalOf(lines);
-  const shipping = shippingCost(subtotal, customer.department);
+  // Sin departamento (pedido directo por WhatsApp) el envío se coordina en el chat
+  const shipping = customer.department ? shippingCost(subtotal, customer.department) : 0;
   return {
     id: orderId(),
     createdAt: new Date().toISOString(),
@@ -74,14 +75,25 @@ export function orderMessage(order: Order, paymentLine: string) {
         `• ${l.name} — ${sizeLabel(l.size)}${sizeNote(getProduct(l.slug), l.size) ? ` (${sizeNote(getProduct(l.slug), l.size)})` : ""}${l.custom ? ` — Personalizada: *${customLabel(l.custom)}*` : ""} × ${l.qty} — ${formatPrice(l.price * l.qty)}`,
     ),
     "",
-    `Subtotal: ${formatPrice(order.subtotal)}`,
-    `Envío (${c.department}): ${order.shipping ? formatPrice(order.shipping) : "Gratis"}`,
-    `*Total: ${formatPrice(order.total)}*`,
-    "",
-    `Pago: ${paymentLine}`,
-    `Nombre: ${c.name}`,
-    `Teléfono: ${c.phone}`,
-    `Dirección: ${c.address}, ${c.city}, ${c.department}`,
-    ...(c.notes ? [`Notas: ${c.notes}`] : []),
+    ...(c.department
+      ? [
+          `Subtotal: ${formatPrice(order.subtotal)}`,
+          `Envío (${c.department}): ${order.shipping ? formatPrice(order.shipping) : "Gratis"}`,
+          `*Total: ${formatPrice(order.total)}*`,
+          "",
+          `Pago: ${paymentLine}`,
+          `Nombre: ${c.name}`,
+          `Teléfono: ${c.phone}`,
+          `Dirección: ${c.address}, ${c.city}, ${c.department}`,
+          ...(c.notes ? [`Notas: ${c.notes}`] : []),
+        ]
+      : [
+          `*Total productos: ${formatPrice(order.subtotal)}*`,
+          order.subtotal >= SHIPPING.freeFrom
+            ? "Envío: gratis"
+            : `Envío: ${formatPrice(SHIPPING.metroCost)} en Tegucigalpa y San Pedro Sula, ${formatPrice(SHIPPING.nationalCost)} en el resto del país`,
+          "",
+          "Les paso mis datos de entrega para coordinar el pago.",
+        ]),
   ].join("\n");
 }

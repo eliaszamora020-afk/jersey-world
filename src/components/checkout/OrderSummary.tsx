@@ -47,10 +47,10 @@ export function OrderSummary({ items, subtotal, shipping }: Props) {
         </div>
         <div className="flex justify-between">
           <dt className="text-muted">Envío</dt>
-          <dd className="tabular-nums">{shipping === null ? "Según tu departamento" : shipping === 0 ? "Gratis" : formatPrice(shipping)}</dd>
+          <dd className="tabular-nums">{shipping === null ? "Se coordina por WhatsApp" : shipping === 0 ? "Gratis" : formatPrice(shipping)}</dd>
         </div>
         <div className="flex items-baseline justify-between border-t border-line pt-3">
-          <dt className="font-display text-lg font-extrabold uppercase">Total</dt>
+          <dt className="font-display text-lg font-extrabold uppercase">{shipping === null ? "Total productos" : "Total"}</dt>
           <dd className="font-display text-2xl font-extrabold tabular-nums">{formatPrice(subtotal + (shipping ?? 0))}</dd>
         </div>
       </dl>

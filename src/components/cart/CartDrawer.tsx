@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SEND_ORDER_NOTE, SendOrderButton } from "@/components/checkout/SendOrderButton";
 import { useEffect, useMemo, useRef } from "react";
 import { countOf, resolveLines, subtotalOf } from "@/lib/cart";
 import { formatPrice } from "@/lib/format";
@@ -67,14 +68,8 @@ export function CartDrawer() {
                 <span className="text-muted">Subtotal</span>
                 <span className="font-display text-2xl font-extrabold">{formatPrice(subtotal)}</span>
               </div>
-              <p className="mt-1 text-xs text-muted">El envío se calcula con tu departamento en el siguiente paso.</p>
-              <Link
-                href="/checkout"
-                onClick={close}
-                className="mt-4 flex h-14 items-center justify-center bg-gold font-display text-lg font-black uppercase tracking-wider text-ink transition-colors hover:bg-chalk"
-              >
-                Ir a pagar
-              </Link>
+              <SendOrderButton onSent={close} className="mt-4" />
+              <p className="mt-2 text-xs text-muted">{SEND_ORDER_NOTE}</p>
               <div className="mt-3 flex justify-between text-sm">
                 <button type="button" onClick={close} className="text-chalk/80 underline-offset-4 hover:underline">
                   Seguir viendo

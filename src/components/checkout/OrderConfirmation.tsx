@@ -54,13 +54,15 @@ export function OrderConfirmation() {
 
       <section aria-labelledby="resumen-titulo" className="mt-10 border border-line bg-ink-2 p-6">
         <h2 id="resumen-titulo" className="font-display text-2xl font-black uppercase">Resumen</h2>
-        <OrderSummary items={order.lines} subtotal={order.subtotal} shipping={order.shipping} />
+        <OrderSummary items={order.lines} subtotal={order.subtotal} shipping={order.customer.department ? order.shipping : null} />
         <dl className="mt-6 grid gap-1 border-t border-line pt-4 text-sm sm:grid-cols-[auto_1fr] sm:gap-x-6">
           <dt className="text-muted">Pago</dt>
           <dd>{method.label}</dd>
           <dt className="text-muted">Entrega</dt>
           <dd>
-            {order.customer.name} · {order.customer.address}, {order.customer.city}, {order.customer.department}
+            {order.customer.department
+              ? `${order.customer.name} · ${order.customer.address}, ${order.customer.city}, ${order.customer.department}`
+              : "Se coordina por WhatsApp"}
           </dd>
         </dl>
       </section>
