@@ -2,9 +2,9 @@
 export const store = {
   name: "Jersey World",
   tagline: "Camisas de fútbol en Honduras",
-  // Número en formato internacional sin "+" ni espacios (504 = Honduras).
-  // TODO(tienda): reemplazar por el número real.
-  whatsapp: "50400000000",
+  // WhatsApp donde se atienden los pedidos de la página (+504 8827-2795).
+  // Formato internacional sin "+" ni espacios (504 = Honduras).
+  whatsapp: "50488272795",
   email: "hola@jerseyworld.hn",
   url: "https://jerseyworld.hn",
   currency: "HNL",
