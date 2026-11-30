@@ -19,7 +19,7 @@ export type PaymentMethod = {
 };
 
 const viaWhatsApp = (paymentLine: string) => (order: Order) => ({
-  redirectUrl: whatsappLink(orderMessage(order, paymentLine)),
+  redirectUrl: whatsappLink(orderMessage(order, paymentLine), false),
 });
 
 export const PAYMENT_METHODS: PaymentMethod[] = [

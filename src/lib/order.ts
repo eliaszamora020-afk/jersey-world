@@ -1,4 +1,5 @@
 import type { Department } from "@/data/honduras";
+import { WEB_ORDER_TAG } from "./whatsapp";
 import { getProduct, type Size, sizeLabel, sizeNote } from "@/data/products";
 import { shippingCost } from "@/config/shipping";
 import { store } from "@/config/store";
@@ -63,7 +64,10 @@ export function buildOrder(lines: ResolvedLine[], customer: Customer, payment: P
 export function orderMessage(order: Order, paymentLine: string) {
   const c = order.customer;
   return [
-    `¡Hola ${store.name}! Quiero confirmar mi pedido *${order.id}*`,
+    WEB_ORDER_TAG,
+    `Pedido *${order.id}*`,
+    "",
+    `¡Hola ${store.name}! Quiero confirmar este pedido:`,
     "",
     ...order.lines.map(
       (l) =>
