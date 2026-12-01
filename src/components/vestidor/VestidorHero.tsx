@@ -18,7 +18,8 @@ export function VestidorHero({ products }: { products: Product[] }) {
   const [open, setOpen] = useState(false);
   const [ready, setReady] = useState(false);
   const webgl = useWebGL();
-  // El 3D (three.js) se descarga con la primera interacción: la primera pintura queda liviana
+  // El 3D (three.js) se descarga con la primera interacción: la página carga liviana y la
+  // entrada de las camisas la hace el riel en HTML, que el 3D reemplaza en el mismo lugar
   const interacted = useFirstInteraction();
   const lite = useIsMobile();
   const reducedMotion = usePrefersReducedMotion();
@@ -84,7 +85,14 @@ export function VestidorHero({ products }: { products: Product[] }) {
       className="relative h-[100svh] min-h-[640px] overflow-hidden bg-ink"
     >
       {/* Fotos mientras carga el 3D, o si el dispositivo no tiene WebGL */}
-      <PhotoRail products={products} active={active} hidden={ready} onSelect={select} />
+      <PhotoRail
+        products={products}
+        active={active}
+        hidden={ready}
+        reducedMotion={reducedMotion}
+        onSelect={select}
+        onActiveChange={go}
+      />
 
       {webgl && interacted && (
         <div className={`absolute inset-0 transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}>
@@ -117,7 +125,7 @@ export function VestidorHero({ products }: { products: Product[] }) {
           ))}
         </h1>
         <p className="animate-rise mt-4 max-w-sm text-base text-chalk/75 [animation-delay:520ms]">
-          Arrastra el riel y toca una camisa para verla de cerca.
+          Arrastra el riel o toca una camisa para ponerla de frente.
         </p>
       </header>
 

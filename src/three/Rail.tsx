@@ -6,7 +6,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
 import type { Product } from "@/data/products";
 import { heroScroll } from "./heroScroll";
-import { RAIL_Y, SHIRT_H, SPACING } from "./layout";
+import { railLayout, RAIL_Y, SHIRT_H } from "./layout";
 
 type Props = {
   products: Product[];
@@ -21,18 +21,29 @@ type Props = {
 
 /** Estado físico de cada camisa (fuera de React para no re-renderizar en cada cuadro). */
 type ShirtSim = {
+  x: number; // posición en el riel
+  vx: number;
+  rot: number; // giro sobre el gancho: 0 = de frente, ±SIDE = de lado
+  vrot: number;
   theta: number; // balanceo de péndulo de lado (rad)
   omega: number;
   tilt: number; // balanceo hacia adelante/atrás al hacer scroll (rad)
   tiltV: number;
   z: number; // cuánto sale hacia la cámara
-  drop: number; // altura extra durante la entrada
-  dropV: number;
   ripple: number; // amplitud de la onda de tela
   phase: number;
   dim: number;
 };
 
+/*
+ * Riel tipo acordeón (como un perchero real): la camisa activa cuelga de frente y las
+ * demás giran de lado sobre su gancho, apretadas a la izquierda y a la derecha.
+ * La entrada al cargar la hace la versión en HTML (PhotoRail); esta escena toma su lugar
+ * ya en reposo, con la misma geometría (layout.ts).
+ */
+const SPRING = 80; // rigidez de los cambios (asienta en ~0.6 s, como la referencia)
+const DAMPING = 0.82; // < 1: un pequeño rebote al llegar, como la referencia
+const STEP_PX = 70; // px de arrastre para pasar a la camisa siguiente
 const CURVE = 0.09; // panza de la tela hacia adelante
 const DRAG_THRESHOLD = 6; // px antes de considerar que es arrastre y no clic
 const settled = (v: number) => Math.abs(v) < 1e-4;
@@ -82,22 +93,31 @@ export function Rail({ products, active, open, reducedMotion, lite, onSelect, on
   );
 
   const groups = useRef<(THREE.Group | null)[]>([]);
-  const sims = useRef<ShirtSim[]>(
-    products.map((_, i) => ({
+  const layout = (current: number) =>
+    railLayout(
+      products.map((_, i) => shirts[i]?.width ?? 1.5),
+      current,
+      viewport.width,
+    );
+  const sims = useRef<ShirtSim[] | null>(null);
+  if (sims.current == null) {
+    const rest = layout(active);
+    sims.current = products.map((_, i) => ({
+      x: rest[i].x,
+      vx: 0,
+      rot: rest[i].rot,
+      vrot: 0,
       theta: 0,
       omega: 0,
       tilt: 0,
       tiltV: 0,
       z: 0,
-      drop: reducedMotion ? 0 : 3.2 + i * 0.35, // "entran a la cancha" desde arriba, una tras otra
-      dropV: 0,
       ripple: 0,
       phase: i,
       dim: 1,
-    })),
-  );
-  const rail = useRef({ x: -active * SPACING, v: 0, prevX: -active * SPACING, prevV: 0 });
-  const drag = useRef({ on: false, moved: false, startX: 0, startRail: 0, lastT: 0 });
+    }));
+  }
+  const drag = useRef({ on: false, moved: false, startX: 0, steps: 0 });
   const hovered = useRef<number | null>(null);
   const glow = useRef<THREE.PointLight>(null);
   const glowColor = useMemo(() => new THREE.Color(), []);
@@ -126,26 +146,25 @@ export function Rail({ products, active, open, reducedMotion, lite, onSelect, on
   // Arrastre del riel, rueda horizontal y parallax del mouse
   useEffect(() => {
     const el = gl.domElement;
-    const unitsPerPx = viewport.width / size.width;
-    const maxX = 0.6;
-    const minX = -(products.length - 1) * SPACING - 0.6;
     let wheelAcc = 0;
     let wheelLock = 0;
+    const step = (dir: number) => onActiveChange(Math.min(products.length - 1, Math.max(0, activeRef.current + dir)));
 
     const down = (e: PointerEvent) => {
-      drag.current = { on: true, moved: false, startX: e.clientX, startRail: rail.current.x, lastT: performance.now() };
+      drag.current = { on: true, moved: false, startX: e.clientX, steps: 0 };
       el.style.cursor = "grabbing";
     };
+    // Arrastrar recorre el riel camisa por camisa (a la izquierda = siguiente)
     const move = (e: PointerEvent) => {
       const d = drag.current;
       if (d.on) {
         const dx = e.clientX - d.startX;
         if (Math.abs(dx) > DRAG_THRESHOLD) d.moved = true;
-        let x = d.startRail + dx * unitsPerPx;
-        // Resistencia elástica en los extremos
-        if (x > maxX) x = maxX + (x - maxX) * 0.3;
-        if (x < minX) x = minX + (x - minX) * 0.3;
-        rail.current.x = x;
+        const steps = Math.trunc(-dx / STEP_PX);
+        if (steps !== d.steps) {
+          step(steps - d.steps);
+          d.steps = steps;
+        }
       }
       invalidate();
     };
@@ -154,10 +173,6 @@ export function Rail({ products, active, open, reducedMotion, lite, onSelect, on
       if (!d.on) return;
       d.on = false;
       el.style.cursor = "";
-      if (!d.moved) return;
-      const projected = rail.current.x + rail.current.v * 0.22;
-      const index = Math.round(Math.min(products.length - 1, Math.max(0, -projected / SPACING)));
-      onActiveChange(index);
       invalidate();
     };
     const wheel = (e: WheelEvent) => {
@@ -166,8 +181,7 @@ export function Rail({ products, active, open, reducedMotion, lite, onSelect, on
       wheelAcc += e.deltaX;
       const now = performance.now();
       if (Math.abs(wheelAcc) > 50 && now > wheelLock) {
-        const next = Math.min(products.length - 1, Math.max(0, activeRef.current + Math.sign(wheelAcc)));
-        onActiveChange(next);
+        step(Math.sign(wheelAcc));
         wheelAcc = 0;
         wheelLock = now + 280;
       }
@@ -185,80 +199,68 @@ export function Rail({ products, active, open, reducedMotion, lite, onSelect, on
       window.removeEventListener("pointercancel", up);
       el.removeEventListener("wheel", wheel);
     };
-  }, [gl, viewport.width, size.width, products.length, invalidate, onActiveChange]);
+  }, [gl, products.length, invalidate, onActiveChange]);
 
   useFrame((state, rawDt) => {
     const dt = Math.min(rawDt, 1 / 30);
     let moving = false;
-    const r = rail.current;
-
-    // --- Riel: resorte hacia la camisa activa (o sigue el dedo/mouse) ---
-    if (drag.current.on) {
-      r.v = THREE.MathUtils.lerp(r.v, (r.x - r.prevX) / dt, 0.5);
-      moving = true;
-    } else {
-      const target = -active * SPACING;
-      const k = reducedMotion ? 400 : 60;
-      const c = 2 * Math.sqrt(k);
-      r.v += (k * (target - r.x) - c * r.v) * dt;
-      r.x += r.v * dt;
-      if (Math.abs(target - r.x) < 1e-4 && settled(r.v)) {
-        r.x = target;
-        r.v = 0;
-      } else moving = true;
-    }
-    const railAcc = THREE.MathUtils.clamp((r.v - r.prevV) / dt, -60, 60);
+    const rest = layout(active);
     // Velocidad del scroll de la página: empuja las camisas hacia adelante/atrás y se amortigua
     const scrollPush = reducedMotion ? 0 : THREE.MathUtils.clamp(heroScroll.velocity, -4000, 4000);
     heroScroll.velocity *= Math.exp(-dt * 8);
     if (Math.abs(heroScroll.velocity) < 1) heroScroll.velocity = 0;
     else moving = true;
-    r.prevX = r.x;
-    r.prevV = r.v;
 
     // --- Camisas ---
-    sims.current.forEach((s, i) => {
+    sims.current!.forEach((s, i) => {
       const group = groups.current[i];
       const shirt = shirts[i];
       if (!group || !shirt) return;
-      const isFocus = open && i === active;
-      const isHover = hovered.current === i;
+      const isActive = i === active;
+      const isFocus = open && isActive;
+      const isHover = hovered.current === i && !isActive;
 
-      // Péndulo: la inercia del riel las hace balancearse
+      // Resorte (levemente sub-amortiguado) hacia su lugar y su giro
+      const k = reducedMotion ? 600 : SPRING;
+      const c = 2 * Math.sqrt(k) * (reducedMotion ? 1 : DAMPING);
+      const targetRot = rest[i].rot * (isHover ? 0.78 : 1); // al pasar el mouse se asoma un poco
+      const ax = k * (rest[i].x - s.x) - c * s.vx;
+      s.vx += ax * dt;
+      s.x += s.vx * dt;
+      s.vrot += (k * (targetRot - s.rot) - c * s.vrot) * dt;
+      s.rot += s.vrot * dt;
+      if (Math.abs(rest[i].x - s.x) < 1e-4 && settled(s.vx) && Math.abs(targetRot - s.rot) < 1e-4 && settled(s.vrot)) {
+        s.x = rest[i].x;
+        s.vx = 0;
+        s.rot = targetRot;
+        s.vrot = 0;
+      } else moving = true;
+
+      // Péndulo: al acelerar o frenar sobre el riel la camisa se mece
       if (!reducedMotion) {
-        s.omega += (-20 * s.theta - 2.4 * s.omega - railAcc * 0.075) * dt;
-        s.theta = THREE.MathUtils.clamp(s.theta + s.omega * dt, -0.4, 0.4);
+        s.omega += (-20 * s.theta - 2.6 * s.omega - THREE.MathUtils.clamp(ax, -40, 40) * 0.05) * dt;
+        s.theta = THREE.MathUtils.clamp(s.theta + s.omega * dt, -0.35, 0.35);
+      }
+      if (!reducedMotion) {
         s.tiltV += (-24 * s.tilt - 3 * s.tiltV + scrollPush * 0.0011 * (1 + (i % 3) * 0.15)) * dt;
         s.tilt = THREE.MathUtils.clamp(s.tilt + s.tiltV * dt, -0.3, 0.3);
       }
 
-      // Entrada desde arriba con rebote
-      if (s.drop !== 0 || s.dropV !== 0) {
-        s.dropV += (-140 * s.drop - 13 * s.dropV) * dt;
-        s.drop += s.dropV * dt;
-        if (Math.abs(s.drop) < 1e-3 && Math.abs(s.dropV) < 1e-2) {
-          s.drop = 0;
-          s.dropV = 0;
-          s.omega += (i % 2 ? 1 : -1) * 0.25; // pequeño vaivén al "aterrizar"
-        }
-        moving = true;
-      }
-
       const ease = (rate: number) => 1 - Math.exp(-dt * rate);
-      const tz = isFocus ? 0.75 : isHover ? 0.16 : 0;
+      const tz = isFocus ? 0.75 : isActive ? 0.12 : 0;
       s.z += (tz - s.z) * ease(reducedMotion ? 60 : 9);
-      const tDim = open && !isFocus ? 0.38 : 1;
+      const tDim = (open && !isFocus) || (!isActive && !isHover) ? 0.55 : 1;
       s.dim += (tDim - s.dim) * ease(8);
-      const tRipple = reducedMotion ? 0 : Math.min(1, Math.abs(s.omega) * 1.6 + (isHover || isFocus ? 0.3 : 0));
+      const tRipple = reducedMotion ? 0 : Math.min(1, Math.abs(s.omega) * 1.6 + (isActive ? 0.25 : 0));
       s.ripple += (tRipple - s.ripple) * ease(4);
       s.phase += dt * 3.4;
 
-      group.position.set(i * SPACING + r.x, RAIL_Y + s.drop, s.z);
-      group.rotation.z = s.theta;
-      group.rotation.x = s.tilt;
+      group.position.set(s.x, RAIL_Y, s.z);
+      group.rotation.set(s.tilt, s.rot, s.theta, "YXZ");
       shirt.material.color.setScalar(s.dim);
 
-      const onScreen = Math.abs(group.position.x) < viewport.width / 2 + shirt.width;
+      const onScreen = Math.abs(s.x) < viewport.width / 2 + shirt.width;
+      group.visible = onScreen;
       if (onScreen) deform(shirt.geo, shirt.base, shirt.width, s.ripple, s.phase);
 
       if (!settled(s.tilt) || !settled(s.tiltV)) moving = true;
@@ -321,7 +323,10 @@ export function Rail({ products, active, open, reducedMotion, lite, onSelect, on
             }}
             onClick={(e) => {
               e.stopPropagation();
-              if (!drag.current.moved) onSelect(i);
+              if (drag.current.moved) return;
+              // Una camisa de lado primero se pone de frente; la de frente abre su ficha
+              if (i === activeRef.current) onSelect(i);
+              else onActiveChange(i);
             }}
           />
         </group>

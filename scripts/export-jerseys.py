@@ -6,6 +6,7 @@ Uso: python3 scripts/export-jerseys.py <carpeta_recortes>
 Después correr build-relief.py y build-og-assets.py.
 """
 
+import json
 import sys
 from pathlib import Path
 
@@ -54,6 +55,7 @@ NAMES = {
 }
 
 src_dir = Path(sys.argv[1])
+sizes = {}
 for file, name in NAMES.items():
     im = Image.open(src_dir / file).convert("RGBA")
     im = im.crop(im.getbbox())
@@ -63,4 +65,12 @@ for file, name in NAMES.items():
     if not name.endswith("-espalda"):
         small = im.resize((round(im.width * SMALL_H / im.height), SMALL_H), Image.LANCZOS)
         small.save(OUT / "sm" / f"{name}.webp", "WEBP", quality=82, method=6)
+    sizes[f"/images/jerseys/{name}.webp"] = list(im.size)
     print(name, im.size)
+
+# Medidas de cada foto: el riel del inicio las usa para ubicar las camisas sin esperar la descarga.
+# Se combinan con las ya guardadas (otras corridas del script).
+sizes_file = ROOT / "src/data/imageSizes.json"
+saved = json.loads(sizes_file.read_text()) if sizes_file.exists() else {}
+saved.update(sizes)
+sizes_file.write_text(json.dumps(dict(sorted(saved.items())), indent=2) + "\n")

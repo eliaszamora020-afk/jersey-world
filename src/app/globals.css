@@ -151,3 +151,22 @@ html:has(dialog[open]) {
     animation: none !important;
   }
 }
+
+/*
+ * Riel del inicio, antes de que cargue el JavaScript: en celular la camisa activa se pinta
+ * desde el servidor en el mismo lugar que luego calcula layout.ts (cameraFrame, modo vertical).
+ * Alto de la sección H = max(100svh, 640px); hueco libre entre título y ficha = H − 465 px.
+ */
+@media (max-aspect-ratio: 4/5) {
+  .rail-ssr-item {
+    --h: max(100svh, 640px);
+    --free: max(160px, calc(var(--h) - 465px));
+    --s: min(calc(var(--h) / 4.4), calc(100vw / 2.2), calc(var(--free) / 1.995));
+    visibility: visible;
+    top: calc(235px + var(--free) / 2 - 0.95 * var(--s));
+    height: calc(1.9 * var(--s));
+    width: calc(1.9 * var(--a) * var(--s));
+    margin-left: calc(-0.95 * var(--a) * var(--s));
+  }
+}
+

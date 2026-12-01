@@ -6,7 +6,7 @@ import { Canvas, useThree } from "@react-three/fiber";
 import type { Product } from "@/data/products";
 import { LockerRoom } from "./LockerRoom";
 import { Rail } from "./Rail";
-import { RAIL_Y, SHIRT_H } from "./layout";
+import { cameraFrame, FOV } from "./layout";
 
 export type VestidorProps = {
   products: Product[];
@@ -19,29 +19,11 @@ export type VestidorProps = {
   onReady: () => void;
 };
 
-const FOV = 30;
-// En vertical, píxeles que ocupan el título (arriba) y la ficha (abajo) sobre el canvas.
-const PORTRAIT_TOP_PX = 235;
-const PORTRAIT_BOTTOM_PX = 230;
-
-/**
- * Encuadre: en desktop se ven ~5 camisas; en celular, una completa al centro
- * (entre el título y la ficha) con las vecinas asomando.
- */
+/** Encuadre: el mismo que usa la versión en HTML del riel (layout.ts). */
 function CameraRig() {
   const { camera, size } = useThree();
   useLayoutEffect(() => {
-    const aspect = size.width / size.height;
-    let visibleH = Math.max(4.4, 2.5 / aspect);
-    let y = 0.4;
-    if (aspect < 0.8) {
-      const free = Math.max(160, size.height - PORTRAIT_TOP_PX - PORTRAIT_BOTTOM_PX);
-      visibleH = Math.max(4.4, 2.2 / aspect, (SHIRT_H / (free / size.height)) * 1.05);
-      // Centra la camisa (que va de RAIL_Y - SHIRT_H a RAIL_Y) en el hueco libre
-      const freeCenterPx = PORTRAIT_TOP_PX + free / 2;
-      y = RAIL_Y - SHIRT_H / 2 + (freeCenterPx - size.height / 2) * (visibleH / size.height);
-    }
-    const z = visibleH / 2 / Math.tan(THREE.MathUtils.degToRad(FOV / 2));
+    const { y, z } = cameraFrame(size.width, size.height);
     camera.position.set(0, y, z);
     camera.updateProjectionMatrix();
   }, [camera, size.width, size.height]);
