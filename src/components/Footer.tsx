@@ -7,7 +7,7 @@ export function Footer() {
     <footer className="border-t border-line">
       <div className="mx-auto flex max-w-[1400px] flex-col gap-10 px-5 py-14 md:flex-row md:justify-between md:px-10">
         <div className="max-w-xs">
-          <Wordmark />
+          <Wordmark className="h-20" />
           <p className="mt-4 text-sm leading-relaxed text-muted">{store.tagline}. Pedidos y dudas por WhatsApp.</p>
         </div>
         <nav aria-label="Pie de página" className="grid grid-cols-2 gap-x-16 gap-y-3 text-sm">

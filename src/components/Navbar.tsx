@@ -19,7 +19,7 @@ export function Navbar() {
         className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-6 px-5 md:h-20 md:px-10"
       >
         <Link href="/">
-          <Wordmark />
+          <Wordmark className="h-11 md:h-14" />
           <span className="sr-only">, ir al inicio</span>
         </Link>
         <ul className="hidden items-center gap-8 md:flex">
