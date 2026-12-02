@@ -29,8 +29,9 @@ export function ProductCard({ product, eager = false }: { product: Product; eage
           />
         </ViewTransition>
       </div>
-      <div className="mt-3 flex items-start justify-between gap-3">
-        <div>
+      {/* Si el nombre es largo y la pantalla angosta, el precio baja a la siguiente línea */}
+      <div className="mt-3 flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+        <div className="min-w-0">
           <h3 className="font-display text-lg font-extrabold uppercase leading-tight tracking-wide">{product.name}</h3>
           <p className="text-sm text-muted">{TYPE_LABEL[product.type]} · {product.season}</p>
           {isOnSale(product) && <p className="mt-0.5 text-sm font-medium text-gold">{availableSizes(product)}</p>}
