@@ -13,6 +13,7 @@ Uso (requiere numpy, scipy y Pillow):
   python3 scripts/build-relief.py
 """
 
+import runpy
 from pathlib import Path
 
 import numpy as np
@@ -23,6 +24,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "public/images/jerseys"
 OUT = ROOT / "public/textures/jerseys"
 SIZE_H = 512  # alto de los mapas
+# Camisas con espalda oficial (scripts/build-backs.py): su back-ref no se reemplaza por la inventada
+OFFICIAL_BACKS = runpy.run_path(str(ROOT / "scripts/build-backs.py"))["OFFICIAL"]
 RADIUS = 0.24  # qué tan rápido "infla" desde el borde (fracción del ancho)
 DEPTH_UNITS = 0.24  # debe coincidir con RELIEF_DEPTH del visor (en unidades de escena)
 SHIRT_UNITS = 2.0  # alto de la camisa en el visor
@@ -93,7 +96,8 @@ def main():
         Image.fromarray(rg).save(OUT / f"{src.stem}-relief.webp", lossless=True)
         Image.fromarray(normal_map(height)).save(OUT / f"{src.stem}-normal.webp", quality=92)
 
-        back_reference(front).save(OUT / f"{src.stem}-back-ref.webp", quality=86)
+        if src.stem not in OFFICIAL_BACKS:
+            back_reference(front).save(OUT / f"{src.stem}-back-ref.webp", quality=86)
 
         back_src = SRC / f"{src.stem}-espalda.webp"
         if back_src.exists():

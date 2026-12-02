@@ -57,7 +57,7 @@ export function drawBackPrint(
       // Línea interna: se pinta solo dentro del número (source-atop), a una distancia fija del borde
       lc.globalCompositeOperation = "source-atop";
       lc.lineJoin = "round";
-      lc.strokeStyle = print.outline;
+      lc.strokeStyle = mix(print.fill, print.outline, 0.45); // tono entre la tinta y la camisa, como el oficial
       lc.lineWidth = size * 0.05;
       lc.strokeText(n, 0, 0);
       lc.strokeStyle = print.fill;
@@ -111,4 +111,10 @@ function fabricLuma(fabric: CanvasImageSource) {
     n++;
   }
   return Math.max(0.08, n ? sum / n : 1);
+}
+
+/** Mezcla dos colores #rrggbb: t = 0 es `a`, t = 1 es `b`. */
+function mix(a: string, b: string, t: number) {
+  const ch = (hex: string, i: number) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
+  return `rgb(${[0, 1, 2].map((i) => Math.round(ch(a, i) + (ch(b, i) - ch(a, i)) * t)).join(",")})`;
 }
