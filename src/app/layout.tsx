@@ -56,7 +56,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Saltar al contenido
         </a>
         <Navbar />
-        <main id="contenido" className="flex-1">
+        <main id="contenido" className="flex-1 overflow-x-clip">
           {children}
         </main>
         <Footer />
