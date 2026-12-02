@@ -75,8 +75,11 @@ test("La barra fija de compra aparece en celular al bajar", async ({ page }, inf
   await page.waitForLoadState("networkidle");
   const bar = page.locator("[data-sticky-buy]");
   await expect(bar).toHaveAttribute("data-visible", "false");
-  await page.evaluate(() => window.scrollTo(0, 1500));
-  await expect(bar).toHaveAttribute("data-visible", "true");
+  // Se repite el scroll hasta que la página termine de hidratar y escuche el evento
+  await expect(async () => {
+    await page.evaluate(() => window.scrollTo(0, window.scrollY === 1500 ? 1501 : 1500));
+    await expect(bar).toHaveAttribute("data-visible", "true", { timeout: 500 });
+  }).toPass();
   // No debe tapar el botón de WhatsApp flotante
   const wa = page.locator("a[href*='wa.me']").last();
   if (await wa.isVisible()) {
