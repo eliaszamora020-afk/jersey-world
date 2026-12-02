@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow, Big_Shoulders } from "next/font/google";
+import localFont from "next/font/local";
 import { store } from "@/config/store";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -8,6 +9,18 @@ import { CartDrawer } from "@/components/cart/CartDrawer";
 import { StoreHydrator } from "@/store/hydration";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import "./globals.css";
+
+// Títulos, precios y botones: La Liga 26/27 (befonts.com, uso comercial permitido; ver fonts/).
+// Solo trae mayúsculas y le faltan "/", ",", "?" y "¿": esos caracteres los pone Big Shoulders.
+// Se declara para todos los pesos para que el navegador no le invente una negrita.
+const laLiga = localFont({
+  src: "./fonts/la-liga-26-27.ttf",
+  variable: "--font-la-liga",
+  weight: "100 900",
+  display: "swap",
+  // Sin el respaldo automático (Arial ajustada): los caracteres que le faltan salen en Big Shoulders
+  adjustFontFallback: false,
+});
 
 const display = Big_Shoulders({
   variable: "--font-big-shoulders",
@@ -34,7 +47,7 @@ export const viewport: Viewport = { themeColor: "#0b0a09", colorScheme: "dark" }
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={`${display.variable} ${body.variable} antialiased`}>
+    <html lang="es" className={`${laLiga.variable} ${display.variable} ${body.variable} antialiased`}>
       <body className="flex min-h-dvh flex-col">
         <a
           href="#contenido"

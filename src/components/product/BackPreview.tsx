@@ -20,7 +20,7 @@ export function BackPreview({ product, custom }: { product: Product; custom: Cus
     const img = new Image();
     img.onload = () => setImage(img);
     img.src = backReference(product);
-    const family = getComputedStyle(document.documentElement).getPropertyValue("--font-big-shoulders").trim() || "sans-serif";
+    const family = getComputedStyle(document.documentElement).getPropertyValue("--font-display").trim() || "sans-serif";
     document.fonts.load(`900 64px ${family}`).finally(() => setFontFamily(family));
   }, [product]);
 
