@@ -1,2 +1,3 @@
-# jersey-world
-Página web de Jersey World - camisas y gorras
+# Jersey World
+
+Página web de Jersey World (@jerseyworldhn): camisas y gorras, pedidos por WhatsApp.
