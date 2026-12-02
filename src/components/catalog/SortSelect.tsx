@@ -7,7 +7,7 @@ export function SortSelect({ value, onChange }: { value: Sort; onChange: (sort: 
       <select
         value={value}
         onChange={(e) => onChange(e.target.value as Sort)}
-        className="h-10 w-36 appearance-none truncate border border-chalk/30 bg-ink pl-3 pr-8 text-sm md:w-auto font-medium text-chalk hover:border-chalk/60"
+        className="h-10 w-[7.5rem] appearance-none truncate border border-chalk/30 bg-ink pl-3 pr-8 text-sm min-[360px]:w-36 md:w-auto font-medium text-chalk hover:border-chalk/60"
       >
         {SORTS.map((s) => (
           <option key={s.id} value={s.id}>
