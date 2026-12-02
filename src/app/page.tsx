@@ -25,7 +25,7 @@ export default function Home() {
             <h2 id="lanzamientos-titulo" data-reveal="title" className="font-display text-[clamp(2.75rem,11vw,4.5rem)] font-black uppercase leading-[0.85]">
               Lanzamientos
             </h2>
-            <Link href="/catalogo" className="shrink-0 font-display text-sm font-extrabold uppercase tracking-[0.18em] text-gold hover:text-chalk">
+            <Link href="/catalogo" className="-my-3 shrink-0 py-3 font-display text-sm font-extrabold uppercase tracking-[0.18em] text-gold hover:text-chalk">
               Ver todo →
             </Link>
           </div>
@@ -48,7 +48,7 @@ export default function Home() {
                 Gorras
               </h2>
             </div>
-            <Link href="/catalogo?categoria=gorra" className="shrink-0 font-display text-sm font-extrabold uppercase tracking-[0.18em] text-gold hover:text-chalk">
+            <Link href="/catalogo?categoria=gorra" className="-my-3 shrink-0 py-3 font-display text-sm font-extrabold uppercase tracking-[0.18em] text-gold hover:text-chalk">
               Ver todas →
             </Link>
           </div>
