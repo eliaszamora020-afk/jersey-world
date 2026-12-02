@@ -14,7 +14,7 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
                 <span aria-current="page" className="text-chalk/90">{c.name}</span>
               ) : (
                 <>
-                  <Link href={c.href} className="hover:text-gold">{c.name}</Link>
+                  <Link href={c.href} className="-mx-2 -my-3 px-2 py-3 hover:text-gold">{c.name}</Link>
                   <span aria-hidden>/</span>
                 </>
               )}

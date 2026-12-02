@@ -10,11 +10,11 @@ export function Footer() {
           <Wordmark className="h-20" />
           <p className="mt-4 text-sm leading-relaxed text-muted">{store.tagline}. Pedidos y dudas por WhatsApp.</p>
         </div>
-        <nav aria-label="Pie de página" className="grid grid-cols-2 gap-x-16 gap-y-3 text-sm">
-          <Link href="/catalogo" className="text-chalk/80 hover:text-gold">Catálogo</Link>
-          <Link href="/#envios" className="text-chalk/80 hover:text-gold">Envíos y pickup</Link>
-          <Link href="/carrito" className="text-chalk/80 hover:text-gold">Carrito</Link>
-          <a href={`mailto:${store.email}`} className="text-chalk/80 hover:text-gold">{store.email}</a>
+        <nav aria-label="Pie de página" className="grid grid-cols-2 gap-x-16 text-sm">
+          <Link href="/catalogo" className="flex min-h-11 items-center text-chalk/80 hover:text-gold">Catálogo</Link>
+          <Link href="/#envios" className="flex min-h-11 items-center text-chalk/80 hover:text-gold">Envíos y pickup</Link>
+          <Link href="/carrito" className="flex min-h-11 items-center text-chalk/80 hover:text-gold">Carrito</Link>
+          <a href={`mailto:${store.email}`} className="flex min-h-11 items-center text-chalk/80 hover:text-gold">{store.email}</a>
         </nav>
       </div>
       <p className="border-t border-line px-5 py-5 text-center text-xs text-muted md:px-10">

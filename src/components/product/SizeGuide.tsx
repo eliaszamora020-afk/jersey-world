@@ -12,7 +12,7 @@ export function SizeGuide() {
       <button
         type="button"
         onClick={() => ref.current?.showModal()}
-        className="flex items-center gap-1.5 text-sm text-chalk/80 underline decoration-chalk/30 underline-offset-4 hover:text-gold hover:decoration-gold"
+        className="-my-3 flex items-center gap-1.5 py-3 text-sm text-chalk/80 underline decoration-chalk/30 underline-offset-4 hover:text-gold hover:decoration-gold"
       >
         <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <path d="M3 8h18v8H3zM7 8v3M11 8v4M15 8v3M19 8v4" />
