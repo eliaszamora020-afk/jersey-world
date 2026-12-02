@@ -45,6 +45,7 @@ const SPRING = 80; // rigidez de los cambios (asienta en ~0.6 s, como la referen
 const DAMPING = 0.82; // < 1: un pequeño rebote al llegar, como la referencia
 const STEP_PX = 70; // px de arrastre para pasar a la camisa siguiente
 const CURVE = 0.09; // panza de la tela hacia adelante
+const PHOTO_LIGHT = 0.72; // cuánto del color sale de la foto misma; la luz de la escena pone el resto
 const DRAG_THRESHOLD = 6; // px antes de considerar que es arrastre y no clic
 const settled = (v: number) => Math.abs(v) < 1e-4;
 const smoothstep = (a: number, b: number, x: number) => {
@@ -69,16 +70,20 @@ export function Rail({ products, active, open, reducedMotion, lite, onSelect, on
       const width = SHIRT_H * (img.width / img.height);
       const geo = new THREE.PlaneGeometry(width, SHIRT_H, segX, segY);
       geo.translate(0, -SHIRT_H / 2, 0); // pivote en la punta del gancho
+      // La foto se ve con su color real (la misma que muestra el riel en HTML): la mayor parte
+      // sale de la propia foto (emissive) y la luz solo suma el volumen de la tela
       const material = new THREE.MeshStandardMaterial({
         map: tex,
+        emissiveMap: tex,
+        emissive: 0xffffff,
+        emissiveIntensity: PHOTO_LIGHT,
         transparent: true,
         alphaTest: 0.04,
         roughness: 0.78,
         side: THREE.DoubleSide,
+        toneMapped: false,
       });
-      // Sombra con la silueta recortada, no con el rectángulo completo
-      const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5 });
-      return { geo, material, depth, width, base: Float32Array.from(geo.attributes.position.array) };
+      return { geo, material, width, base: Float32Array.from(geo.attributes.position.array) };
     });
   }, [textures, gl, lite]);
 
@@ -87,7 +92,6 @@ export function Rail({ products, active, open, reducedMotion, lite, onSelect, on
       shirts.forEach((s) => {
         s.geo.dispose();
         s.material.dispose();
-        s.depth.dispose();
       }),
     [shirts],
   );
@@ -119,8 +123,6 @@ export function Rail({ products, active, open, reducedMotion, lite, onSelect, on
   }
   const drag = useRef({ on: false, moved: false, startX: 0, steps: 0 });
   const hovered = useRef<number | null>(null);
-  const glow = useRef<THREE.PointLight>(null);
-  const glowColor = useMemo(() => new THREE.Color(), []);
   const camBase = useRef<{ x: number; y: number; z: number } | null>(null);
   const activeRef = useRef(active);
 
@@ -258,6 +260,7 @@ export function Rail({ products, active, open, reducedMotion, lite, onSelect, on
       group.position.set(s.x, RAIL_Y, s.z);
       group.rotation.set(s.tilt, s.rot, s.theta, "YXZ");
       shirt.material.color.setScalar(s.dim);
+      shirt.material.emissiveIntensity = PHOTO_LIGHT * s.dim;
 
       const onScreen = Math.abs(s.x) < viewport.width / 2 + shirt.width;
       group.visible = onScreen;
@@ -267,15 +270,6 @@ export function Rail({ products, active, open, reducedMotion, lite, onSelect, on
       if (!settled(s.theta) || !settled(s.omega) || Math.abs(tz - s.z) > 1e-3 || Math.abs(tDim - s.dim) > 1e-3) moving = true;
       if (s.ripple > 0.004 && onScreen) moving = true;
     });
-
-    // --- Luz de color detrás de la camisa activa ---
-    if (glow.current) {
-      glowColor.set(products[active].color);
-      glow.current.color.lerp(glowColor, ease01(dt, 5));
-      const tI = open ? 9 : 5;
-      glow.current.intensity += (tI - glow.current.intensity) * ease01(dt, 5);
-      if (Math.abs(tI - glow.current.intensity) > 0.01) moving = true;
-    }
 
     // --- Cámara: parallax con el mouse y se aleja al bajar por la página ---
     if (!reducedMotion) {
@@ -302,14 +296,11 @@ export function Rail({ products, active, open, reducedMotion, lite, onSelect, on
 
   return (
     <>
-      <pointLight ref={glow} position={[0, 0.1, -0.6]} distance={4.5} decay={1.6} intensity={0} />
       {shirts.map((shirt, i) => (
         <group key={products[i].slug} ref={(g) => void (groups.current[i] = g)}>
           <mesh
             geometry={shirt.geo}
             material={shirt.material}
-            customDepthMaterial={shirt.depth}
-            castShadow
             onPointerOver={(e) => {
               e.stopPropagation();
               hovered.current = i;

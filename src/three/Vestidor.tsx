@@ -35,14 +35,13 @@ export default function Vestidor({ lite, ...props }: VestidorProps) {
     <Canvas
       frameloop="demand"
       dpr={lite ? [1, 1.5] : [1, 2]}
-      shadows={lite ? false : "percentage"}
       camera={{ fov: FOV, near: 0.1, far: 40 }}
       gl={{ antialias: true, toneMapping: THREE.NeutralToneMapping, powerPreference: "high-performance" }}
       style={{ touchAction: "pan-y" }}
       aria-hidden
     >
       <CameraRig />
-      <LockerRoom shadows={!lite} />
+      <LockerRoom />
       <Suspense fallback={null}>
         <Rail lite={lite} {...props} />
       </Suspense>

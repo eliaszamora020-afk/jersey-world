@@ -29,7 +29,8 @@ export const metadata: Metadata = {
   openGraph: { siteName: store.name, locale: "es_HN", type: "website" },
 };
 
-export const viewport: Viewport = { themeColor: "#0b0a09" };
+// color-scheme en el <head>: el navegador pinta oscuro desde el primer cuadro, antes de que llegue el CSS
+export const viewport: Viewport = { themeColor: "#0b0a09", colorScheme: "dark" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
