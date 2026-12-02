@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CartButton } from "./cart/CartButton";
+import { MobileMenu } from "./MobileMenu";
 import { NavShell } from "./NavShell";
 import { Wordmark } from "./Wordmark";
 
@@ -34,7 +35,10 @@ export function Navbar() {
             </li>
           ))}
         </ul>
-        <CartButton />
+        <div className="flex items-center gap-2">
+          <CartButton />
+          <MobileMenu links={links} />
+        </div>
       </nav>
     </NavShell>
   );
