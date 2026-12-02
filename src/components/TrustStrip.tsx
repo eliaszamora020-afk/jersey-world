@@ -4,7 +4,7 @@ export function TrustStrip() {
   return (
     <section id="envios" aria-labelledby="envios-titulo" className="border-y border-line bg-ink-2">
       <h2 id="envios-titulo" className="sr-only">
-        Envíos, cambios y pagos
+        Envíos, pickup y promociones
       </h2>
       <ul className="mx-auto grid max-w-[1400px] gap-px bg-line sm:grid-cols-2 lg:grid-cols-4">
         {POLICIES.map((item) => (

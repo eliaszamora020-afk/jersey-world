@@ -1,30 +1,32 @@
-// TODO(tienda): textos provisionales. Confirmar tiempos, plazos y métodos reales.
+// Solo lo que confirmó Jersey World en su brief (dic 2026). Cambios, devoluciones y formas de
+// pago no se publican hasta que la tienda los apruebe.
+import { PICKUP_POINTS, SHIPPING_COST } from "@/config/shipping";
+import { VERSIONS } from "./products";
+import { formatPrice } from "@/lib/format";
+
 export const POLICIES = [
   {
     id: "envios",
     title: "Envíos a todo Honduras",
-    short: "Tegucigalpa y San Pedro Sula en 24–48 h. Resto del país en 2–4 días.",
-    detail:
-      "Enviamos a todo el país por empresa de encomiendas. Tegucigalpa y San Pedro Sula: 24–48 h hábiles. Resto del país: 2–4 días hábiles. Te mandamos la guía por WhatsApp cuando sale tu pedido.",
+    short: `${formatPrice(SHIPPING_COST)} por pedido, a cualquier parte del país.`,
+    detail: `Enviamos a todo Honduras por ${formatPrice(SHIPPING_COST)} por pedido. Cuando sale tu pedido te mandamos la guía por WhatsApp.`,
   },
   {
-    id: "cambios",
-    title: "Cambios de talla",
-    short: "Si no te queda, la cambiamos dentro de 7 días con etiqueta puesta.",
-    detail:
-      "Tienes 7 días desde que recibes tu camisa para pedir cambio de talla, siempre que esté sin usar y con etiqueta. Las camisas personalizadas con nombre y número no tienen cambio.",
+    id: "pickup",
+    title: "Pickup gratis en SPS",
+    short: `Retira en ${PICKUP_POINTS.join(" o ")}, San Pedro Sula.`,
+    detail: `Si estás en San Pedro Sula, retira tu pedido sin costo en ${PICKUP_POINTS.join(" o ")}. El día y la hora se confirman por WhatsApp.`,
   },
   {
-    id: "pagos",
-    title: "Paga como quieras",
-    short: "Transferencia, depósito o pago contra entrega en ciudades principales.",
-    detail:
-      "Aceptamos transferencia y depósito bancario. En Tegucigalpa y San Pedro Sula también puedes pagar contra entrega. Pronto: pago con tarjeta en línea.",
+    id: "promo",
+    title: "Promo de 2 camisas",
+    short: `2 ${VERSIONS.fanatico.label} por ${formatPrice(VERSIONS.fanatico.pairPrice)} o 2 ${VERSIONS.pro.label} por ${formatPrice(VERSIONS.pro.pairPrice)}.`,
+    detail: `Lleva dos camisas de la misma versión y pagas ${formatPrice(VERSIONS.fanatico.pairPrice)} (${VERSIONS.fanatico.label}) o ${formatPrice(VERSIONS.pro.pairPrice)} (${VERSIONS.pro.label}). El descuento se aplica solo en el carrito. No aplica a la liquidación.`,
   },
   {
     id: "atencion",
     title: "Atención por WhatsApp",
-    short: "Te ayudamos con la talla y el pedido de lunes a sábado.",
-    detail: "Escríbenos de lunes a sábado de 8:00 a 18:00 y te ayudamos a elegir talla y a cerrar tu pedido.",
+    short: "Lunes a sábado, de 8:00 a. m. a 8:00 p. m.",
+    detail: "Escríbenos de lunes a sábado, de 8:00 a. m. a 8:00 p. m., y te ayudamos con la talla y tu pedido.",
   },
-] as const;
+];

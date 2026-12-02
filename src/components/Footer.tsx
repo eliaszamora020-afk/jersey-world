@@ -12,7 +12,7 @@ export function Footer() {
         </div>
         <nav aria-label="Pie de página" className="grid grid-cols-2 gap-x-16 gap-y-3 text-sm">
           <Link href="/catalogo" className="text-chalk/80 hover:text-gold">Catálogo</Link>
-          <Link href="/#envios" className="text-chalk/80 hover:text-gold">Envíos y cambios</Link>
+          <Link href="/#envios" className="text-chalk/80 hover:text-gold">Envíos y pickup</Link>
           <Link href="/carrito" className="text-chalk/80 hover:text-gold">Carrito</Link>
           <a href={`mailto:${store.email}`} className="text-chalk/80 hover:text-gold">{store.email}</a>
         </nav>
