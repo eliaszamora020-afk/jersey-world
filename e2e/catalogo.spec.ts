@@ -19,6 +19,8 @@ test("Filtro inválido en la URL se ignora", async ({ page }) => {
 
 test("Ordenar por precio de menor a mayor", async ({ page }) => {
   await page.goto("/catalogo?orden=precio-asc");
+  // Mientras llegan los filtros de la URL se ve el catálogo completo: se espera al ordenado
+  await page.waitForLoadState("networkidle");
   const prices = await page
     .locator("main a[href^='/producto/'] p.shrink-0")
     .evaluateAll((ps) => ps.map((p) => Number((p.textContent?.match(/L\s?([\d,]+)/)?.[1] ?? "0").replace(/,/g, ""))));
