@@ -7,7 +7,7 @@ import { getProduct, priceLabel, priceOf, products, totalStock, TYPE_LABEL } fro
 const kindOf = (category: string) => (category === "gorra" ? "Gorra" : "Camisa de fútbol");
 import { Breadcrumbs, type Crumb } from "@/components/Breadcrumbs";
 import { BuyBox } from "@/components/product/BuyBox";
-import { ProductMedia } from "@/components/product/ProductMedia";
+import { Gallery } from "@/components/product/Gallery";
 import { ProductDetails } from "@/components/product/ProductDetails";
 import { RelatedProducts } from "@/components/product/RelatedProducts";
 import { PageTransition } from "@/components/motion/PageTransition";
@@ -94,7 +94,7 @@ async function ProductDetail({ params }: { params: PageProps<"/producto/[slug]">
 
         <div className="mt-5 grid gap-8 md:mt-8 md:grid-cols-[1.15fr_1fr] md:gap-14">
           <div className="-mx-5 md:mx-0">
-            <ProductMedia product={product} views={views} versions={products.filter((p) => p.team === product.team && p.category === product.category)} />
+            <Gallery views={views} color={product.color} transitionName={`camisa-${product.slug}`} />
           </div>
 
           <div>
