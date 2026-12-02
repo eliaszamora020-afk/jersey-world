@@ -20,4 +20,4 @@ export function SendOrderButton({ onSent, className = "" }: { onSent?: () => voi
 }
 
 /** Texto bajo el botón: qué pasa después. */
-export const SEND_ORDER_NOTE = "Se abre WhatsApp con tu pedido listo. Ahí coordinamos la entrega y el pago.";
+export const SEND_ORDER_NOTE = "Se abre WhatsApp con tu pedido listo. Ahí confirmamos tu pedido y coordinamos el pago.";

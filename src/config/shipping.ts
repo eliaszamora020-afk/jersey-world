@@ -1,4 +1,5 @@
 // Entrega según el brief de Jersey World (dic 2026): envío nacional por pedido o pickup gratis en SPS.
+import type { Department } from "@/data/honduras";
 
 export const SHIPPING_COST = 85;
 
@@ -15,3 +16,13 @@ export const shippingOf = (delivery: Delivery) => (delivery.mode === "envio" ? S
 /** "Envío a domicilio" o "Pickup en SPS · Plaza Carolina". */
 export const deliveryLabel = (delivery: Delivery) =>
   delivery.mode === "envio" ? "Envío a domicilio" : `Pickup en SPS · ${delivery.point}`;
+
+/** Dónde se entrega un envío a domicilio. */
+export type Address = { department: Department | ""; city: string; line: string };
+
+export const EMPTY_ADDRESS: Address = { department: "", city: "", line: "" };
+
+export const addressComplete = (a: Address) => a.department !== "" && a.city.trim() !== "" && a.line.trim() !== "";
+
+/** "Col. Palmira, casa 12, frente al parque · Tegucigalpa, Francisco Morazán" */
+export const addressLabel = (a: Address) => `${a.line.trim()} · ${a.city.trim()}, ${a.department}`;

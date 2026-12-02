@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { deliveryLabel } from "@/config/shipping";
+import { deliveryPlace } from "@/lib/order";
 import { getPaymentMethod } from "@/lib/payments";
 import { useCheckout } from "@/store/checkout";
 import { useCheckoutReady } from "@/store/hydration";
@@ -61,8 +61,8 @@ export function OrderConfirmation() {
           <dd>{method.label}</dd>
           <dt className="text-muted">Entrega</dt>
           <dd>
-            {deliveryLabel(order.delivery)} ·{" "}
-            {order.delivery.mode === "envio" ? "la dirección se coordina por WhatsApp" : "el día y la hora se coordinan por WhatsApp"}
+            {deliveryPlace(order)}
+            {order.delivery.mode === "pickup" && " · el día y la hora se coordinan por WhatsApp"}
           </dd>
         </dl>
       </section>

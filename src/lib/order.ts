@@ -1,6 +1,6 @@
 import { WEB_ORDER_TAG } from "./whatsapp";
 import { getProduct, type Size, sizeLabel, sizeNote, type Version, VERSIONS } from "@/data/products";
-import { type Delivery, deliveryLabel } from "@/config/shipping";
+import { type Address, addressLabel, type Delivery, deliveryLabel } from "@/config/shipping";
 import { store } from "@/config/store";
 import type { ResolvedLine } from "./cart";
 import { type Customization, customLabel } from "./customization";
@@ -24,6 +24,8 @@ export type Order = {
   createdAt: string;
   lines: OrderLine[];
   delivery: Delivery;
+  /** Solo en envío a domicilio. */
+  address?: Address;
   totals: Totals;
   payment: PaymentMethodId;
 };
@@ -47,10 +49,22 @@ export const toOrderLines = (resolved: ResolvedLine[]): OrderLine[] =>
     ...(l.custom ? { custom: l.custom } : {}),
   }));
 
-export function buildOrder(resolved: ResolvedLine[], delivery: Delivery, payment: PaymentMethodId): Order {
+export function buildOrder(resolved: ResolvedLine[], delivery: Delivery, address: Address, payment: PaymentMethodId): Order {
   const lines = toOrderLines(resolved);
-  return { id: orderId(), createdAt: new Date().toISOString(), lines, delivery, totals: totalsOf(lines, delivery), payment };
+  return {
+    id: orderId(),
+    createdAt: new Date().toISOString(),
+    lines,
+    delivery,
+    ...(delivery.mode === "envio" ? { address } : {}),
+    totals: totalsOf(lines, delivery),
+    payment,
+  };
 }
+
+/** Dónde se entrega, en una línea: la dirección o el punto de pickup. */
+export const deliveryPlace = (order: Pick<Order, "delivery" | "address">) =>
+  order.delivery.mode === "envio" && order.address ? addressLabel(order.address) : deliveryLabel(order.delivery);
 
 /** "Fanático · Talla M · Personalizada: PÉREZ 10": detalle de una línea para el carrito y el mensaje. */
 export function lineDetail(l: Pick<OrderLine, "slug" | "size" | "version" | "custom">) {
@@ -76,7 +90,8 @@ export function orderMessage(order: Order, paymentLine: string) {
     `${deliveryLabel(delivery)}: ${totals.shipping ? formatPrice(totals.shipping) : "Gratis"}`,
     `*Total: ${formatPrice(totals.total)}*`,
     "",
+    `📍 *Entregar en:* ${deliveryPlace(order)}`,
     `Pago: ${paymentLine}`,
-    delivery.mode === "envio" ? "Les paso mis datos de entrega." : "Coordinemos el día y la hora del pickup.",
+    ...(delivery.mode === "pickup" ? ["Coordinemos el día y la hora del pickup."] : []),
   ].join("\n");
 }
