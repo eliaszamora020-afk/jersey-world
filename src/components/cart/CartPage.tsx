@@ -3,18 +3,20 @@
 import Link from "next/link";
 import { SEND_ORDER_NOTE, SendOrderButton } from "@/components/checkout/SendOrderButton";
 import { useMemo } from "react";
-import { SHIPPING, shippingCost } from "@/config/shipping";
-import { resolveLines, subtotalOf } from "@/lib/cart";
-import { formatPrice } from "@/lib/format";
+import { resolveLines } from "@/lib/cart";
+import { totalsOf } from "@/lib/pricing";
 import { useCart } from "@/store/cart";
+import { useCheckout } from "@/store/checkout";
 import { useCartReady } from "@/store/hydration";
 import { CartLines } from "./CartLines";
-import { FreeShippingBar } from "./FreeShippingBar";
+import { DeliveryPicker } from "./DeliveryPicker";
+import { TotalsList } from "./TotalsList";
 
 export function CartPage() {
   const ready = useCartReady();
   const rawLines = useCart((s) => s.lines);
   const lines = useMemo(() => resolveLines(rawLines), [rawLines]);
+  const delivery = useCheckout((s) => s.delivery);
 
   if (!ready) return <div className="min-h-[50dvh]" aria-busy />;
 
@@ -32,9 +34,7 @@ export function CartPage() {
     );
   }
 
-  const subtotal = subtotalOf(lines);
-  const metro = shippingCost(subtotal, SHIPPING.metro[0]);
-  const national = shippingCost(subtotal);
+  const totals = totalsOf(lines, delivery);
 
   return (
     <div className="grid gap-10 md:grid-cols-[1fr_380px] md:gap-14">
@@ -45,25 +45,11 @@ export function CartPage() {
       <aside className="h-fit border border-line bg-ink-2 p-6 md:sticky md:top-28">
         <h2 className="font-display text-2xl font-black uppercase">Resumen</h2>
         <div className="mt-4">
-          <FreeShippingBar subtotal={subtotal} />
+          <DeliveryPicker />
         </div>
-        <dl className="mt-6 space-y-2 text-sm">
-          <div className="flex justify-between">
-            <dt className="text-muted">Subtotal</dt>
-            <dd className="tabular-nums">{formatPrice(subtotal)}</dd>
-          </div>
-          <div className="flex justify-between gap-4">
-            <dt className="text-muted">Envío estimado</dt>
-            <dd className="text-right tabular-nums">
-              {national === 0 ? "Gratis" : metro === national ? formatPrice(national) : `${formatPrice(metro)} – ${formatPrice(national)}`}
-            </dd>
-          </div>
-        </dl>
-        {national > 0 && (
-          <p className="mt-2 text-xs text-muted">
-            {formatPrice(SHIPPING.metroCost)} en Tegucigalpa y San Pedro Sula, {formatPrice(SHIPPING.nationalCost)} en el resto del país.
-          </p>
-        )}
+        <div className="mt-6">
+          <TotalsList totals={totals} delivery={delivery} />
+        </div>
         <SendOrderButton className="mt-6" />
         <p className="mt-2 text-xs text-muted">{SEND_ORDER_NOTE}</p>
         <Link href="/catalogo" className="mt-3 block text-center text-sm text-chalk/80 underline-offset-4 hover:underline">

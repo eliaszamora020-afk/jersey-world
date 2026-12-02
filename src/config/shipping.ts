@@ -1,19 +1,17 @@
-import type { Department } from "@/data/honduras";
+// Entrega según el brief de Jersey World (dic 2026): envío nacional por pedido o pickup gratis en SPS.
 
-// TODO(tienda): costos PROVISIONALES. Confirmar tarifas reales de envío.
-export const SHIPPING = {
-  /** Departamentos de Tegucigalpa y San Pedro Sula: tarifa menor y contra entrega. */
-  metro: ["Francisco Morazán", "Cortés"] as Department[],
-  metroCost: 100,
-  nationalCost: 150,
-  freeFrom: 2500,
-};
+export const SHIPPING_COST = 85;
 
-export const isMetro = (department: Department | "") =>
-  department !== "" && SHIPPING.metro.includes(department);
+/** Puntos de pickup en San Pedro Sula. El horario se confirma por WhatsApp (referencia: 5 p. m.). */
+export const PICKUP_POINTS = ["Galerías del Valle", "Plaza Carolina"] as const;
+export type PickupPoint = (typeof PICKUP_POINTS)[number];
 
-/** Costo de envío; sin departamento se estima con la tarifa nacional. */
-export function shippingCost(subtotal: number, department: Department | "" = "") {
-  if (subtotal === 0 || subtotal >= SHIPPING.freeFrom) return 0;
-  return isMetro(department) ? SHIPPING.metroCost : SHIPPING.nationalCost;
-}
+export type Delivery = { mode: "envio" } | { mode: "pickup"; point: PickupPoint };
+
+export const DEFAULT_DELIVERY: Delivery = { mode: "envio" };
+
+export const shippingOf = (delivery: Delivery) => (delivery.mode === "envio" ? SHIPPING_COST : 0);
+
+/** "Envío a domicilio" o "Pickup en SPS · Plaza Carolina". */
+export const deliveryLabel = (delivery: Delivery) =>
+  delivery.mode === "envio" ? "Envío a domicilio" : `Pickup en SPS · ${delivery.point}`;

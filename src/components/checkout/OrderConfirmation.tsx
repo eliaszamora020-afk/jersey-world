@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { deliveryLabel } from "@/config/shipping";
 import { getPaymentMethod } from "@/lib/payments";
 import { useCheckout } from "@/store/checkout";
 import { useCheckoutReady } from "@/store/hydration";
@@ -48,21 +49,20 @@ export function OrderConfirmation() {
       {order.payment === "transferencia" && (
         <section aria-labelledby="pago-titulo" className="mt-10">
           <h2 id="pago-titulo" className="mb-3 font-display text-2xl font-black uppercase">Datos para tu transferencia</h2>
-          <BankDetails total={order.total} />
+          <BankDetails total={order.totals.total} />
         </section>
       )}
 
       <section aria-labelledby="resumen-titulo" className="mt-10 border border-line bg-ink-2 p-6">
         <h2 id="resumen-titulo" className="font-display text-2xl font-black uppercase">Resumen</h2>
-        <OrderSummary items={order.lines} subtotal={order.subtotal} shipping={order.customer.department ? order.shipping : null} />
+        <OrderSummary lines={order.lines} totals={order.totals} delivery={order.delivery} />
         <dl className="mt-6 grid gap-1 border-t border-line pt-4 text-sm sm:grid-cols-[auto_1fr] sm:gap-x-6">
           <dt className="text-muted">Pago</dt>
           <dd>{method.label}</dd>
           <dt className="text-muted">Entrega</dt>
           <dd>
-            {order.customer.department
-              ? `${order.customer.name} · ${order.customer.address}, ${order.customer.city}, ${order.customer.department}`
-              : "Se coordina por WhatsApp"}
+            {deliveryLabel(order.delivery)} ·{" "}
+            {order.delivery.mode === "envio" ? "la dirección se coordina por WhatsApp" : "el día y la hora se coordinan por WhatsApp"}
           </dd>
         </dl>
       </section>

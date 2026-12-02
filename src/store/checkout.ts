@@ -2,24 +2,31 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { type Customer, EMPTY_CUSTOMER, type Order } from "@/lib/order";
+import { DEFAULT_DELIVERY, type Delivery } from "@/config/shipping";
+import type { Order } from "@/lib/order";
 
 type CheckoutState = {
-  /** Se recuerdan los datos para la próxima compra. */
-  customer: Customer;
+  /** Envío o pickup: se recuerda para la próxima compra. */
+  delivery: Delivery;
   lastOrder: Order | null;
-  setCustomer: (customer: Customer) => void;
+  setDelivery: (delivery: Delivery) => void;
   setLastOrder: (order: Order) => void;
 };
 
 export const useCheckout = create<CheckoutState>()(
   persist(
     (set) => ({
-      customer: EMPTY_CUSTOMER,
+      delivery: DEFAULT_DELIVERY,
       lastOrder: null,
-      setCustomer: (customer) => set({ customer }),
+      setDelivery: (delivery) => set({ delivery }),
       setLastOrder: (lastOrder) => set({ lastOrder }),
     }),
-    { name: "jw-checkout", version: 1, skipHydration: true },
+    {
+      name: "jw-checkout",
+      version: 2,
+      // Lo guardado con la versión anterior (datos del formulario y pedidos sin totales) se descarta
+      migrate: () => ({ delivery: DEFAULT_DELIVERY, lastOrder: null }),
+      skipHydration: true,
+    },
   ),
 );

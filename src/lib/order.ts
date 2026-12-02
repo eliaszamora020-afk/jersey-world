@@ -1,33 +1,30 @@
-import type { Department } from "@/data/honduras";
 import { WEB_ORDER_TAG } from "./whatsapp";
-import { getProduct, type Size, sizeLabel, sizeNote } from "@/data/products";
-import { SHIPPING, shippingCost } from "@/config/shipping";
+import { getProduct, type Size, sizeLabel, sizeNote, type Version, VERSIONS } from "@/data/products";
+import { type Delivery, deliveryLabel } from "@/config/shipping";
 import { store } from "@/config/store";
-import { type ResolvedLine, subtotalOf } from "./cart";
+import type { ResolvedLine } from "./cart";
 import { type Customization, customLabel } from "./customization";
 import { formatPrice } from "./format";
 import type { PaymentMethodId } from "./payments";
+import { type Totals, totalsOf } from "./pricing";
 
-export type Customer = {
+export type OrderLine = {
+  slug: string;
   name: string;
-  phone: string;
-  department: Department | "";
-  city: string;
-  address: string;
-  notes: string;
+  size: Size;
+  qty: number;
+  /** Precio unitario: ya incluye la versión y la personalización. */
+  unitPrice: number;
+  version?: Version;
+  custom?: Customization;
 };
-
-export const EMPTY_CUSTOMER: Customer = { name: "", phone: "", department: "", city: "", address: "", notes: "" };
 
 export type Order = {
   id: string;
   createdAt: string;
-  /** price = precio unitario, ya incluye la personalización si la hay. */
-  lines: { slug: string; name: string; size: Size; qty: number; price: number; custom?: Customization }[];
-  customer: Customer;
-  subtotal: number;
-  shipping: number;
-  total: number;
+  lines: OrderLine[];
+  delivery: Delivery;
+  totals: Totals;
   payment: PaymentMethodId;
 };
 
@@ -38,62 +35,48 @@ function orderId() {
   return `JW-${Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("")}`;
 }
 
-export function buildOrder(lines: ResolvedLine[], customer: Customer, payment: PaymentMethodId): Order {
-  const subtotal = subtotalOf(lines);
-  // Sin departamento (pedido directo por WhatsApp) el envío se coordina en el chat
-  const shipping = customer.department ? shippingCost(subtotal, customer.department) : 0;
-  return {
-    id: orderId(),
-    createdAt: new Date().toISOString(),
-    lines: lines.map((l) => ({
-      slug: l.product.slug,
-      name: l.product.name,
-      size: l.size,
-      qty: l.qty,
-      price: l.unitPrice,
-      ...(l.custom ? { custom: l.custom } : {}),
-    })),
-    customer,
-    subtotal,
-    shipping,
-    total: subtotal + shipping,
-    payment,
-  };
+/** Las líneas del carrito como quedan en el pedido. */
+export const toOrderLines = (resolved: ResolvedLine[]): OrderLine[] =>
+  resolved.map((l) => ({
+    slug: l.product.slug,
+    name: l.product.name,
+    size: l.size,
+    qty: l.qty,
+    unitPrice: l.unitPrice,
+    ...(l.version ? { version: l.version } : {}),
+    ...(l.custom ? { custom: l.custom } : {}),
+  }));
+
+export function buildOrder(resolved: ResolvedLine[], delivery: Delivery, payment: PaymentMethodId): Order {
+  const lines = toOrderLines(resolved);
+  return { id: orderId(), createdAt: new Date().toISOString(), lines, delivery, totals: totalsOf(lines, delivery), payment };
+}
+
+/** "Fanático · Talla M · Personalizada: PÉREZ 10": detalle de una línea para el carrito y el mensaje. */
+export function lineDetail(l: Pick<OrderLine, "slug" | "size" | "version" | "custom">) {
+  const note = sizeNote(getProduct(l.slug), l.size);
+  return [l.version && VERSIONS[l.version].label, sizeLabel(l.size), note, l.custom && `Personalizada: ${customLabel(l.custom)}`]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 /** Texto del pedido para WhatsApp (los *asteriscos* salen en negrita). */
 export function orderMessage(order: Order, paymentLine: string) {
-  const c = order.customer;
+  const { totals, delivery } = order;
   return [
     WEB_ORDER_TAG,
     `Pedido *${order.id}*`,
     "",
     `¡Hola ${store.name}! Quiero confirmar este pedido:`,
     "",
-    ...order.lines.map(
-      (l) =>
-        `• ${l.name} — ${sizeLabel(l.size)}${sizeNote(getProduct(l.slug), l.size) ? ` (${sizeNote(getProduct(l.slug), l.size)})` : ""}${l.custom ? ` — Personalizada: *${customLabel(l.custom)}*` : ""} × ${l.qty} — ${formatPrice(l.price * l.qty)}`,
-    ),
+    ...order.lines.map((l) => `• ${l.name} — ${lineDetail(l)} × ${l.qty} — ${formatPrice(l.unitPrice * l.qty)}`),
     "",
-    ...(c.department
-      ? [
-          `Subtotal: ${formatPrice(order.subtotal)}`,
-          `Envío (${c.department}): ${order.shipping ? formatPrice(order.shipping) : "Gratis"}`,
-          `*Total: ${formatPrice(order.total)}*`,
-          "",
-          `Pago: ${paymentLine}`,
-          `Nombre: ${c.name}`,
-          `Teléfono: ${c.phone}`,
-          `Dirección: ${c.address}, ${c.city}, ${c.department}`,
-          ...(c.notes ? [`Notas: ${c.notes}`] : []),
-        ]
-      : [
-          `*Total productos: ${formatPrice(order.subtotal)}*`,
-          order.subtotal >= SHIPPING.freeFrom
-            ? "Envío: gratis"
-            : `Envío: ${formatPrice(SHIPPING.metroCost)} en Tegucigalpa y San Pedro Sula, ${formatPrice(SHIPPING.nationalCost)} en el resto del país`,
-          "",
-          "Les paso mis datos de entrega para coordinar el pago.",
-        ]),
+    `Subtotal: ${formatPrice(totals.subtotal)}`,
+    ...totals.discounts.map((d) => `${d.label}: −${formatPrice(d.amount)}`),
+    `${deliveryLabel(delivery)}: ${totals.shipping ? formatPrice(totals.shipping) : "Gratis"}`,
+    `*Total: ${formatPrice(totals.total)}*`,
+    "",
+    `Pago: ${paymentLine}`,
+    delivery.mode === "envio" ? "Les paso mis datos de entrega." : "Coordinemos el día y la hora del pickup.",
   ].join("\n");
 }

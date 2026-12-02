@@ -3,11 +3,14 @@
 import Link from "next/link";
 import { SEND_ORDER_NOTE, SendOrderButton } from "@/components/checkout/SendOrderButton";
 import { useEffect, useMemo, useRef } from "react";
-import { countOf, resolveLines, subtotalOf } from "@/lib/cart";
+import { countOf, resolveLines } from "@/lib/cart";
 import { formatPrice } from "@/lib/format";
+import { totalsOf } from "@/lib/pricing";
 import { useCart } from "@/store/cart";
+import { useCheckout } from "@/store/checkout";
 import { CartLines } from "./CartLines";
-import { FreeShippingBar } from "./FreeShippingBar";
+import { DeliveryPicker } from "./DeliveryPicker";
+import { TotalsList } from "./TotalsList";
 
 /** Cajón del carrito: lateral en desktop, desde abajo en celular. */
 export function CartDrawer() {
@@ -16,7 +19,8 @@ export function CartDrawer() {
   const close = useCart((s) => s.closeDrawer);
   const rawLines = useCart((s) => s.lines);
   const lines = useMemo(() => resolveLines(rawLines), [rawLines]);
-  const subtotal = subtotalOf(lines);
+  const delivery = useCheckout((s) => s.delivery);
+  const totals = totalsOf(lines, delivery);
   const count = countOf(rawLines);
 
   useEffect(() => {
@@ -57,17 +61,26 @@ export function CartDrawer() {
           </div>
         ) : (
           <>
-            <div className="border-b border-line px-5 py-4">
-              <FreeShippingBar subtotal={subtotal} />
-            </div>
             <div className="flex-1 overflow-y-auto overscroll-contain px-5">
               <CartLines lines={lines} onNavigate={close} />
+              {/* Entrega y desglose se desplazan con las camisas: abajo queda fijo solo el total */}
+              <div className="border-t border-line py-5">
+                <DeliveryPicker />
+                <div className="mt-5">
+                  <TotalsList totals={totals} delivery={delivery} showTotal={false} />
+                </div>
+              </div>
             </div>
             <footer className="border-t border-line px-5 pb-5 pt-4">
               <div className="flex items-baseline justify-between">
-                <span className="text-muted">Subtotal</span>
-                <span className="font-display text-2xl font-extrabold">{formatPrice(subtotal)}</span>
+                <span className="font-display text-lg font-extrabold uppercase">Total</span>
+                <span className="font-display text-2xl font-extrabold tabular-nums">{formatPrice(totals.total)}</span>
               </div>
+              {totals.discounts.length > 0 && (
+                <p className="text-right text-sm text-gold">
+                  Ahorras {formatPrice(totals.discounts.reduce((sum, d) => sum + d.amount, 0))} con la promo
+                </p>
+              )}
               <SendOrderButton onSent={close} className="mt-4" />
               <p className="mt-2 text-xs text-muted">{SEND_ORDER_NOTE}</p>
               <div className="mt-3 flex justify-between text-sm">

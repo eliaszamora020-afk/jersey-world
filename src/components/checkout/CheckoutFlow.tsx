@@ -2,8 +2,12 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
-import { resolveLines, subtotalOf } from "@/lib/cart";
+import { DeliveryPicker } from "@/components/cart/DeliveryPicker";
+import { resolveLines } from "@/lib/cart";
+import { toOrderLines } from "@/lib/order";
+import { totalsOf } from "@/lib/pricing";
 import { useCart } from "@/store/cart";
+import { useCheckout } from "@/store/checkout";
 import { useCartReady, useCheckoutReady } from "@/store/hydration";
 import { OrderSummary } from "./OrderSummary";
 import { SEND_ORDER_NOTE, SendOrderButton } from "./SendOrderButton";
@@ -17,6 +21,7 @@ export function CheckoutFlow() {
   const checkoutReady = useCheckoutReady();
   const rawLines = useCart((s) => s.lines);
   const lines = useMemo(() => resolveLines(rawLines), [rawLines]);
+  const delivery = useCheckout((s) => s.delivery);
 
   if (!cartReady || !checkoutReady) return <div className="min-h-[50dvh]" aria-busy />;
 
@@ -31,14 +36,13 @@ export function CheckoutFlow() {
     );
   }
 
+  const orderLines = toOrderLines(lines);
+
   return (
     <div className="max-w-xl">
-      <section aria-label="Resumen del pedido" className="border border-line bg-ink-2 p-5 md:p-6">
-        <OrderSummary
-          items={lines.map((l) => ({ slug: l.product.slug, name: l.product.name, size: l.size, qty: l.qty, price: l.unitPrice, custom: l.custom }))}
-          subtotal={subtotalOf(lines)}
-          shipping={null}
-        />
+      <DeliveryPicker />
+      <section aria-label="Resumen del pedido" className="mt-6 border border-line bg-ink-2 p-5 md:p-6">
+        <OrderSummary lines={orderLines} totals={totalsOf(orderLines, delivery)} delivery={delivery} />
       </section>
       <SendOrderButton className="mt-6" />
       <p className="mt-3 text-sm text-muted">{SEND_ORDER_NOTE}</p>
