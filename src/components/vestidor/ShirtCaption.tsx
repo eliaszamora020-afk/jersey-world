@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { type Product, sizesOf, stockOf, TYPE_LABEL, totalStock } from "@/data/products";
-import { formatPrice } from "@/lib/format";
+import { priceLabel, type Product, sizesOf, stockOf, TYPE_LABEL, totalStock } from "@/data/products";
 import { productInquiry } from "@/lib/whatsapp";
 
 type Props = {
@@ -32,7 +31,7 @@ export function ShirtCaption({ products, active, open, onPrev, onNext, onOpen, o
             {p.badge && <span className="ml-3 whitespace-nowrap bg-gold px-1.5 py-0.5 text-ink">{p.badge}</span>}
           </p>
           <h2 className="mt-1 font-display text-[2.1rem] font-black uppercase leading-[0.9] md:text-6xl">{p.name}</h2>
-          <p className="mt-1 font-display text-2xl font-extrabold md:mt-2 md:text-3xl">{formatPrice(p.price)}</p>
+          <p className="mt-1 font-display text-2xl font-extrabold md:mt-2 md:text-3xl">{priceLabel(p)}</p>
 
           {open && (
             <div className="mt-4">

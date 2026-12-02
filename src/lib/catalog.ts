@@ -29,8 +29,7 @@ export const SORTS: { id: Sort; label: string }[] = [
 export const PRICE_RANGES = [
   { id: "hasta-600", label: `Hasta ${formatPrice(600)}`, min: 0, max: 600 },
   { id: "600-1200", label: `${formatPrice(600)} – ${formatPrice(1200)}`, min: 600, max: 1200 },
-  { id: "1200-1400", label: `${formatPrice(1200)} – ${formatPrice(1400)}`, min: 1200, max: 1400 },
-  { id: "mas-1400", label: `Más de ${formatPrice(1400)}`, min: 1400, max: Infinity },
+  { id: "mas-1200", label: `${formatPrice(1200)} o más`, min: 1200, max: Infinity },
 ] as const;
 
 export const EMPTY_FILTERS: Filters = {

@@ -4,9 +4,8 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { type Product, TYPE_LABEL } from "@/data/products";
+import { priceLabel, type Product, TYPE_LABEL } from "@/data/products";
 import { useIsMobile, usePrefersReducedMotion } from "@/hooks/useMediaQuery";
-import { formatPrice } from "@/lib/format";
 import type { View } from "@/three/viewer/JerseyStage";
 
 // El motor 3D (three.js) solo se descarga cuando el cliente toca "Ver en 3D"
@@ -118,7 +117,7 @@ export function Viewer3D({ product, versions, onClose }: Props) {
           </ul>
           {selected.slug !== product.slug && (
             <p className="mt-3 text-sm" aria-live="polite">
-              Viendo <strong>{selected.name}</strong> · {formatPrice(selected.price)} ·{" "}
+              Viendo <strong>{selected.name}</strong> · {priceLabel(selected)} ·{" "}
               <Link href={`/producto/${selected.slug}`} className="text-gold underline-offset-4 hover:underline">
                 Ir a esta camisa →
               </Link>

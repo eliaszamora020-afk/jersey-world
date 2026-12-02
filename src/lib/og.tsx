@@ -3,8 +3,7 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import sharp from "sharp";
 import { store } from "@/config/store";
-import { type Product, TYPE_LABEL } from "@/data/products";
-import { formatPrice } from "./format";
+import { priceLabel, type Product, TYPE_LABEL } from "@/data/products";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 export const OG_TYPE = "image/jpeg";
@@ -60,7 +59,7 @@ export async function productOgImage(product: Product) {
             {`${TYPE_LABEL[product.type]} · ${product.season}`}
           </div>
           <div style={{ fontSize: 76, fontWeight: 900, lineHeight: 1, marginTop: 12, textTransform: "uppercase" }}>{product.name}</div>
-          <div style={{ fontSize: 64, fontWeight: 900, marginTop: 28 }}>{formatPrice(product.price)}</div>
+          <div style={{ fontSize: 64, fontWeight: 900, marginTop: 28 }}>{priceLabel(product)}</div>
           <div style={{ fontSize: 28, marginTop: 36, color: "#a39a8e" }}>Envíos a todo Honduras · Pedidos por WhatsApp</div>
           <div style={{ fontSize: 34, marginTop: 40, fontWeight: 900, letterSpacing: 2, textTransform: "uppercase" }}>
             {store.name}

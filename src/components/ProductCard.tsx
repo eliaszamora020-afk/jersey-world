@@ -1,8 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ViewTransition } from "react";
-import { isOnSale, type Product, sizeLabel, sizesOf, stockOf, TYPE_LABEL } from "@/data/products";
-import { formatPrice } from "@/lib/format";
+import { isOnSale, priceLabel, type Product, sizeLabel, sizesOf, stockOf, TYPE_LABEL } from "@/data/products";
 
 /** `eager`: tarjetas que se ven al cargar (la primera suele ser la imagen más grande de la página). */
 export function ProductCard({ product, eager = false }: { product: Product; eager?: boolean }) {
@@ -36,7 +35,7 @@ export function ProductCard({ product, eager = false }: { product: Product; eage
           <p className="text-sm text-muted">{TYPE_LABEL[product.type]} · {product.season}</p>
           {isOnSale(product) && <p className="mt-0.5 text-sm font-medium text-gold">{availableSizes(product)}</p>}
         </div>
-        <p className="shrink-0 font-display text-lg font-extrabold text-gold">{formatPrice(product.price)}</p>
+        <p className="shrink-0 font-display text-lg font-extrabold text-gold">{priceLabel(product)}</p>
       </div>
     </Link>
   );

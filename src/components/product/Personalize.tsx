@@ -73,7 +73,7 @@ export function Personalize({ product, enabled, custom, missing, nameRef, onTogg
             <p id="dorsal-ayuda" className={`mt-2 text-xs ${missing ? "text-gold" : "text-muted"}`} aria-live="polite">
               {missing ? "Escribe un nombre o un número para personalizar." : `Hasta ${NAME_MAX} letras. Puedes poner solo nombre o solo número.`}
             </p>
-            <p className="mt-3 text-xs text-muted">Las camisas personalizadas no tienen cambio de talla. Revisa la guía antes de pedir.</p>
+            <p className="mt-3 text-xs text-muted">Revisa la guía de tallas antes de pedir: la camisa se estampa con tu nombre y número.</p>
           </div>
           <BackPreview product={product} custom={custom} />
         </div>

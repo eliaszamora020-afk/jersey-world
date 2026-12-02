@@ -2,10 +2,9 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { store } from "@/config/store";
-import { getProduct, products, totalStock, TYPE_LABEL } from "@/data/products";
+import { getProduct, priceLabel, priceOf, products, totalStock, TYPE_LABEL } from "@/data/products";
 
 const kindOf = (category: string) => (category === "gorra" ? "Gorra" : "Camisa de fútbol");
-import { formatPrice } from "@/lib/format";
 import { Breadcrumbs, type Crumb } from "@/components/Breadcrumbs";
 import { BuyBox } from "@/components/product/BuyBox";
 import { ProductMedia } from "@/components/product/ProductMedia";
@@ -20,7 +19,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/producto/[slug]">): Promise<Metadata> {
   const product = getProduct((await params).slug);
   if (!product) return {};
-  const description = `${product.name} — ${TYPE_LABEL[product.type]} ${product.season}. ${formatPrice(product.price)}. Envíos a todo Honduras.`;
+  const description = `${product.name} — ${TYPE_LABEL[product.type]} ${product.season}. ${priceLabel(product)}. Envíos a todo Honduras.`;
   return {
     title: product.name,
     description,
@@ -56,13 +55,23 @@ async function ProductDetail({ params }: { params: PageProps<"/producto/[slug]">
         image: [product.images.front, product.images.back].filter(Boolean).map((src) => `${store.url}${src}`),
         category: `${kindOf(product.category)} · ${TYPE_LABEL[product.type].toLowerCase()}`,
         brand: { "@type": "Brand", name: store.name },
-        offers: {
-          "@type": "Offer",
-          priceCurrency: store.currency,
-          price: product.price,
-          availability: totalStock(product) > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-          url,
-        },
+        offers: product.versions
+          ? {
+              "@type": "AggregateOffer",
+              priceCurrency: store.currency,
+              lowPrice: Math.min(...product.versions.map((v) => priceOf(product, v))),
+              highPrice: Math.max(...product.versions.map((v) => priceOf(product, v))),
+              offerCount: product.versions.length,
+              availability: totalStock(product) > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+              url,
+            }
+          : {
+              "@type": "Offer",
+              priceCurrency: store.currency,
+              price: product.price,
+              availability: totalStock(product) > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+              url,
+            },
       },
       {
         "@type": "BreadcrumbList",
@@ -96,7 +105,7 @@ async function ProductDetail({ params }: { params: PageProps<"/producto/[slug]">
             <h1 className="animate-rise mt-2 font-display text-[clamp(2.75rem,10vw,5rem)] font-black uppercase leading-[0.88] [animation-delay:140ms]">
               {product.name}
             </h1>
-            <p className="animate-rise mt-4 font-display text-4xl font-extrabold [animation-delay:200ms]">{formatPrice(product.price)}</p>
+            <p className="animate-rise mt-4 font-display text-4xl font-extrabold [animation-delay:200ms]">{priceLabel(product)}</p>
             {/* BuyBox sin animación de entrada: su barra fija no debe quedar dentro de un elemento transformado */}
             <BuyBox product={product} />
             <div className="animate-rise [animation-delay:300ms]">

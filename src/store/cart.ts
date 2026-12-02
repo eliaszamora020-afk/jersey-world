@@ -2,12 +2,12 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { getProduct, type Size } from "@/data/products";
+import { getProduct, type Size, type Version } from "@/data/products";
 import { type Customization, sameCustom } from "@/lib/customization";
 
-/** Una línea = camisa + talla + (opcional) nombre y número. */
-export type CartLine = { slug: string; size: Size; qty: number; custom?: Customization };
-export type LineId = Pick<CartLine, "slug" | "size" | "custom">;
+/** Una línea = camisa + talla + versión (si tiene) + (opcional) nombre y número. */
+export type CartLine = { slug: string; size: Size; qty: number; version?: Version; custom?: Customization };
+export type LineId = Pick<CartLine, "slug" | "size" | "version" | "custom">;
 
 type CartState = {
   lines: CartLine[];
@@ -22,10 +22,11 @@ type CartState = {
 
 const MAX_PER_SIZE = 10;
 
-const same = (a: LineId, b: LineId) => a.slug === b.slug && a.size === b.size && sameCustom(a.custom, b.custom);
+const same = (a: LineId, b: LineId) =>
+  a.slug === b.slug && a.size === b.size && a.version === b.version && sameCustom(a.custom, b.custom);
 const sameSize = (a: LineId, b: LineId) => a.slug === b.slug && a.size === b.size;
 
-/** Stock de esa talla (máx. 10), compartido entre líneas con y sin personalizar. */
+/** Stock de esa talla (máx. 10), compartido entre versiones y líneas con y sin personalizar. */
 export function stockCap(slug: string, size: Size) {
   return Math.min(MAX_PER_SIZE, getProduct(slug)?.stock[size] ?? 0);
 }
@@ -73,7 +74,10 @@ export const useCart = create<CartState>()(
       merge: (persisted, current) => {
         const saved = (persisted as { lines?: CartLine[] } | undefined)?.lines ?? [];
         const lines: CartLine[] = [];
-        for (const l of saved) {
+        for (const entry of saved) {
+          // Camisas que ahora tienen versiones: lo guardado antes pasa a la primera (Fanático)
+          const versions = getProduct(entry.slug)?.versions;
+          const l = versions && !(entry.version && versions.includes(entry.version)) ? { ...entry, version: versions[0] } : entry;
           const qty = Math.min(l.qty, lineMax(lines, l));
           if (qty > 0) lines.push({ ...l, qty });
         }

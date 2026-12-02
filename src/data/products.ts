@@ -3,11 +3,15 @@
 // Nombres reales de equipos y marcas: el cliente confirmó que tiene la licencia (2026-11-28).
 // Si se cambia un slug, agregar la redirección del viejo en next.config.ts.
 
+import { formatPrice } from "@/lib/format";
+
 export type Category = "camisa" | "gorra";
 export type JerseyType = "local" | "visita" | "alterna" | "especial" | "retro";
 export type CapType = "equipo" | "piloto" | "gran-premio";
 export type ProductType = JerseyType | CapType;
 export type Size = "S" | "M" | "L" | "XL" | "2XL" | "4XL" | "Única";
+/** Versión de la camisa: Fanático (de aficionado) o Pro Player (la de los jugadores). */
+export type Version = "fanatico" | "pro";
 
 export type Product = {
   slug: string;
@@ -17,7 +21,10 @@ export type Product = {
   league: string;
   season: string;
   type: ProductType;
+  /** Precio base. Si la camisa tiene versiones, es el de la más barata ("Desde"). */
   price: number;
+  /** Versiones que se pueden elegir; cada una con su precio (ver VERSIONS). */
+  versions?: Version[];
   /** Unidades disponibles por talla (solo las tallas que maneja el producto). 0 = agotada. */
   stock: Partial<Record<Size, number>>;
   /** `extra`: más fotos para la galería de la ficha (p. ej. otra espalda). */
@@ -55,6 +62,15 @@ export const CATEGORY_LABEL: Record<Category, { one: string; many: string }> = {
 /** Precio único de la liquidación de fin de año. */
 export const SALE_PRICE = 500;
 
+/** Precio de cada versión y de la promoción de dos (brief de Jersey World, dic 2026). */
+export const VERSIONS: Record<Version, { label: string; price: number; pairPrice: number }> = {
+  fanatico: { label: "Fanático", price: 990, pairPrice: 1700 },
+  pro: { label: "Pro Player", price: 1200, pairPrice: 2100 },
+};
+
+/** Las 6 camisas nuevas se venden en las dos versiones. */
+const BOTH: Version[] = ["fanatico", "pro"];
+
 const img = (file: string) => `/images/jerseys/${file}.webp`;
 // Los archivos de imagen conservan sus nombres originales (no tienen que coincidir con el slug)
 const cap = (file: string) => `/images/gorras/${file}.webp`;
@@ -68,7 +84,8 @@ export const products: Product[] = [
     league: "LaLiga",
     season: "26/27",
     type: "local",
-    price: 1150,
+    price: VERSIONS.fanatico.price,
+    versions: BOTH,
     stock: { S: 3, M: 7, L: 7, XL: 4 },
     images: { front: img("merengue-local") },
     color: "#e9e4da",
@@ -82,7 +99,8 @@ export const products: Product[] = [
     league: "Selecciones",
     season: "2026",
     type: "especial",
-    price: 1450,
+    price: VERSIONS.fanatico.price,
+    versions: BOTH,
     stock: { S: 1, M: 2, L: 2, XL: 1 },
     images: { front: img("albiceleste-especial"), back: img("albiceleste-especial-espalda") },
     color: "#7fb6e6",
@@ -97,7 +115,8 @@ export const products: Product[] = [
     league: "LaLiga",
     season: "26/27",
     type: "alterna",
-    price: 1250,
+    price: VERSIONS.fanatico.price,
+    versions: BOTH,
     stock: { S: 2, M: 5, L: 5, XL: 2 },
     images: { front: img("azulgrana-alterna-negra") },
     color: "#5b2bb0",
@@ -112,7 +131,8 @@ export const products: Product[] = [
     league: "LaLiga",
     season: "26/27",
     type: "alterna",
-    price: 1250,
+    price: VERSIONS.fanatico.price,
+    versions: BOTH,
     stock: { S: 3, M: 4, L: 4, XL: 2 },
     images: { front: img("merengue-alterna-rosa") },
     color: "#b8235a",
@@ -127,7 +147,8 @@ export const products: Product[] = [
     league: "LaLiga",
     season: "26/27",
     type: "visita",
-    price: 1150,
+    price: VERSIONS.fanatico.price,
+    versions: BOTH,
     stock: { S: 2, M: 6, L: 5, XL: 3 },
     images: { front: img("azulgrana-visita-aqua") },
     color: "#2fc4b2",
@@ -141,7 +162,8 @@ export const products: Product[] = [
     league: "LaLiga",
     season: "26/27",
     type: "alterna",
-    price: 1250,
+    price: VERSIONS.fanatico.price,
+    versions: BOTH,
     stock: { S: 0, M: 3, L: 4, XL: 2 },
     images: { front: img("merengue-alterna-verde") },
     color: "#1f5a4c",
@@ -749,3 +771,11 @@ export const sizeNote = (product: Product | undefined, size: Size) => product?.s
 
 /** "Talla M" o "Talla única". */
 export const sizeLabel = (size: Size) => (size === "Única" ? "Talla única" : `Talla ${size}`);
+
+/** Precio de una camisa en la versión elegida (sin versión: el precio base). */
+export const priceOf = (product: Product, version?: Version) =>
+  version && product.versions?.includes(version) ? VERSIONS[version].price : product.price;
+
+/** Precio para mostrar en tarjetas y títulos: "Desde L 990" si tiene versiones. */
+export const priceLabel = (product: Product) =>
+  product.versions && product.versions.length > 1 ? `Desde ${formatPrice(product.price)}` : formatPrice(product.price);

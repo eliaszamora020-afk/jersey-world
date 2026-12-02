@@ -1,7 +1,7 @@
 // Personalización: nombre y número en la espalda.
 
-/** TODO(tienda): precio PROVISIONAL de estampar nombre y número. */
-export const CUSTOM_PRICE = 150;
+/** Personalización inmediata (camisa en stock): L200 por camisa, según el brief de dic 2026. */
+export const CUSTOM_PRICE = 200;
 export const NAME_MAX = 12;
 
 export type Customization = { name: string; number: string };

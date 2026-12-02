@@ -1,7 +1,8 @@
 "use client";
 
 import { type MouseEvent, useEffect, useRef, useState } from "react";
-import { isOnSale, type Product, type Size, sizeLabel, sizeNote, sizesOf, stockOf } from "@/data/products";
+import { isOnSale, priceOf, type Product, type Size, sizeLabel, sizeNote, sizesOf, stockOf, type Version, VERSIONS } from "@/data/products";
+import { SHIPPING_COST } from "@/config/shipping";
 import { flyToCart } from "@/lib/flyToCart";
 import { formatPrice } from "@/lib/format";
 import { productInquiry } from "@/lib/whatsapp";
@@ -23,6 +24,8 @@ export function BuyBox({ product }: { product: Product }) {
   const onSale = isOnSale(product);
   const soldOut = sizes.every((s) => !stockOf(product, s));
   const [size, setSize] = useState<Size | null>(single && !soldOut ? sizes[0] : null);
+  // Camisas nuevas: Fanático o Pro Player (arranca en Fanático, la más barata)
+  const [version, setVersion] = useState<Version | undefined>(product.versions?.[0]);
   const [notice, setNotice] = useState<Notice>(null);
   const [ctaVisible, setCtaVisible] = useState(true);
   const sizesRef = useRef<HTMLFieldSetElement>(null);
@@ -33,7 +36,7 @@ export function BuyBox({ product }: { product: Product }) {
   const add = useCart((s) => s.add);
   const openDrawer = useCart((s) => s.openDrawer);
   const inCart = useCart((s) => (size ? qtyOfSize(s.lines, product.slug, size) : 0));
-  const unitPrice = product.price + (personalize ? CUSTOM_PRICE : 0);
+  const unitPrice = priceOf(product, version) + (personalize ? CUSTOM_PRICE : 0);
 
   // La barra fija aparece solo cuando el botón principal quedó arriba, fuera de pantalla
   // (se revisa en cada scroll: un deslizón rápido puede saltarse el botón por completo)
@@ -63,7 +66,7 @@ export function BuyBox({ product }: { product: Product }) {
     }
     // Ya tiene en el carrito todas las unidades de esa talla: el botón lleva al carrito
     if (full) return openDrawer();
-    add({ slug: product.slug, size, custom: personalize ? { name: custom.name.trim(), number: custom.number } : undefined });
+    add({ slug: product.slug, size, version, custom: personalize ? { name: custom.name.trim(), number: custom.number } : undefined });
     // Vuela desde la foto de la galería si está a la vista; si no, desde el botón tocado
     const photo = document.querySelector("[data-fly-source]")?.getBoundingClientRect();
     const from = photo && photo.bottom > 0 && photo.top < innerHeight ? photo : e.currentTarget.getBoundingClientRect();
@@ -105,6 +108,27 @@ export function BuyBox({ product }: { product: Product }) {
 
   return (
     <div className="mt-8">
+      {product.versions && (
+        <fieldset className="mb-6">
+          <legend className="font-display text-sm font-extrabold uppercase tracking-[0.18em] text-chalk/80">Versión</legend>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            {product.versions.map((v) => (
+              <label key={v} className="cursor-pointer">
+                <input type="radio" name="version" value={v} checked={version === v} onChange={() => setVersion(v)} className="peer sr-only" />
+                <span className="flex h-16 flex-col items-center justify-center border border-line transition-colors hover:border-chalk/60 peer-checked:border-gold peer-checked:bg-gold peer-checked:text-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gold">
+                  <span className="font-display text-lg font-extrabold uppercase leading-none">{VERSIONS[v].label}</span>
+                  <span className="mt-1 text-sm tabular-nums">{formatPrice(VERSIONS[v].price)}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+          <p className="mt-3 text-sm text-gold">
+            Promo: 2 {VERSIONS.fanatico.label} por {formatPrice(VERSIONS.fanatico.pairPrice)} · 2 {VERSIONS.pro.label} por{" "}
+            {formatPrice(VERSIONS.pro.pairPrice)}. Se aplica sola en el carrito.
+          </p>
+        </fieldset>
+      )}
+
       <fieldset ref={sizesRef} aria-describedby="talla-ayuda" hidden={single}>
         <legend className="sr-only">Talla</legend>
         <div className="flex items-center justify-between">
@@ -188,7 +212,10 @@ export function BuyBox({ product }: { product: Product }) {
         <WhatsIcon />
         Preguntar por WhatsApp
       </a>
-      <p className="mt-3 text-sm text-muted">Envío a todo Honduras · {onSale ? "Liquidación: unidades y tallas únicas" : isJersey ? "Cambio de talla en 7 días" : "Cambio en 7 días si está sin usar"}</p>
+      <p className="mt-3 text-sm text-muted">
+        Envío a todo Honduras {formatPrice(SHIPPING_COST)} · Pickup gratis en San Pedro Sula
+        {onSale && " · Liquidación: unidades y tallas únicas"}
+      </p>
 
       {/* Barra fija en celular */}
       <div
@@ -203,6 +230,7 @@ export function BuyBox({ product }: { product: Product }) {
           <p className="truncate font-display text-base font-extrabold uppercase leading-tight">{product.name}</p>
           <p className="text-sm text-gold">
             {formatPrice(unitPrice)}
+            {version && <span className="text-muted"> · {VERSIONS[version].label}</span>}
             {size && !single && <span className="text-muted"> · Talla {size}</span>}
           </p>
         </div>

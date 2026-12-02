@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { sizeLabel, sizeNote } from "@/data/products";
+import { sizeLabel, sizeNote, VERSIONS } from "@/data/products";
 import { lineKey, type ResolvedLine } from "@/lib/cart";
 import { CUSTOM_PRICE, customLabel } from "@/lib/customization";
 import { formatPrice } from "@/lib/format";
@@ -16,12 +16,12 @@ export function CartLines({ lines, onNavigate }: { lines: ResolvedLine[]; onNavi
 
   return (
     <ul className="divide-y divide-line">
-      {lines.map(({ product, size, qty, custom, total }) => {
-        const id = { slug: product.slug, size, custom };
+      {lines.map(({ product, size, qty, version, custom, total }) => {
+        const id = { slug: product.slug, size, version, custom };
         const max = lineMax(rawLines, id);
-        const label = `${product.name}, ${sizeLabel(size).toLowerCase()}${custom ? `, con ${customLabel(custom)}` : ""}`;
+        const label = `${product.name}${version ? ` ${VERSIONS[version].label}` : ""}, ${sizeLabel(size).toLowerCase()}${custom ? `, con ${customLabel(custom)}` : ""}`;
         return (
-          <li key={lineKey({ product, size, custom })} className="flex gap-4 py-4">
+          <li key={lineKey({ product, size, version, custom })} className="flex gap-4 py-4">
             <Link
               href={`/producto/${product.slug}`}
               onClick={onNavigate}
@@ -41,6 +41,7 @@ export function CartLines({ lines, onNavigate }: { lines: ResolvedLine[]; onNavi
                     {product.name}
                   </Link>
                   <p className="text-sm text-muted">
+                    {version && `${VERSIONS[version].label} · `}
                     {sizeLabel(size)}
                     {sizeNote(product, size) && ` · ${sizeNote(product, size)}`}
                   </p>
