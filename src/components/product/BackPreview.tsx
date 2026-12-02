@@ -35,7 +35,7 @@ export function BackPreview({ product, custom }: { product: Product; custom: Cus
     const ctx = el.getContext("2d")!;
     ctx.scale(dpr, dpr);
     ctx.drawImage(image, 0, 0, w, h);
-    drawBackPrint(ctx, w, h, custom, product.print ?? DEFAULT_PRINT, fontFamily);
+    drawBackPrint(ctx, w, h, custom, product.print ?? DEFAULT_PRINT, fontFamily, image);
   }, [image, fontFamily, custom, product.print]);
 
   const label = [custom.name.trim(), custom.number].filter(Boolean).join(" ");
