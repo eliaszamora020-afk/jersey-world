@@ -175,8 +175,14 @@ export function BuyBox({ product }: { product: Product }) {
         {help}
       </p>
 
-      {/* Las de liquidación se venden tal cual (varias ya traen nombre y número) */}
-      {isJersey && !onSale && (
+      {/* Las de liquidación y las ediciones exclusivas se venden tal cual */}
+      {isJersey && !onSale && product.personalizable === false && (
+        <p className="mt-6 border border-line px-4 py-3.5 text-sm text-muted">
+          <span className="block font-semibold text-chalk">Edición exclusiva</span>
+          Se vende con su estampado original: no se personaliza con nombre y número.
+        </p>
+      )}
+      {isJersey && !onSale && product.personalizable !== false && (
         <Personalize
           product={product}
           enabled={personalize}

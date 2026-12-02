@@ -17,7 +17,7 @@ type Props = {
 };
 
 const input =
-  "h-12 w-full border border-line bg-ink px-3 font-display text-xl font-extrabold uppercase tracking-wider text-chalk placeholder:font-sans placeholder:text-base placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-muted/60 focus:border-gold focus:outline-none";
+  "h-12 w-full border border-line bg-ink px-3 font-dorsal text-xl font-extrabold uppercase tracking-wider text-chalk placeholder:font-sans placeholder:text-base placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-muted/60 focus:border-gold focus:outline-none";
 
 /** Nombre y número en la espalda con vista previa en vivo. */
 export function Personalize({ product, enabled, custom, missing, nameRef, onToggle, onChange }: Props) {

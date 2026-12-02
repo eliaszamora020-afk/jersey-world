@@ -77,7 +77,9 @@ export const useCart = create<CartState>()(
         for (const entry of saved) {
           // Camisas que ahora tienen versiones: lo guardado antes pasa a la primera (Fanático)
           const versions = getProduct(entry.slug)?.versions;
-          const l = versions && !(entry.version && versions.includes(entry.version)) ? { ...entry, version: versions[0] } : entry;
+          let l = versions && !(entry.version && versions.includes(entry.version)) ? { ...entry, version: versions[0] } : entry;
+          // Ediciones exclusivas: lo personalizado antes se descarta
+          if (l.custom && getProduct(l.slug)?.personalizable === false) l = { ...l, custom: undefined };
           const qty = Math.min(l.qty, lineMax(lines, l));
           if (qty > 0) lines.push({ ...l, qty });
         }

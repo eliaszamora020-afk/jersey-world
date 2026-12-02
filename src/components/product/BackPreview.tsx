@@ -20,7 +20,7 @@ export function BackPreview({ product, custom }: { product: Product; custom: Cus
     const img = new Image();
     img.onload = () => setImage(img);
     img.src = backReference(product);
-    const family = getComputedStyle(document.documentElement).getPropertyValue("--font-display").trim() || "sans-serif";
+    const family = getComputedStyle(document.documentElement).getPropertyValue("--font-dorsal").trim() || "sans-serif";
     document.fonts.load(`900 64px ${family}`).finally(() => setFontFamily(family));
   }, [product]);
 
@@ -54,7 +54,7 @@ export function BackPreview({ product, custom }: { product: Product; custom: Cus
         />
       </div>
       <figcaption className="mt-1.5 text-xs text-muted">
-        Vista de referencia: los colores de la camisa y la tipografía del estampado final pueden variar.
+        Se estampa con la tipografía La Liga 26/27. Vista de referencia: los colores pueden variar.
       </figcaption>
     </figure>
   );

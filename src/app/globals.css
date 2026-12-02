@@ -17,6 +17,8 @@
   --color-whatsapp: #25d366;
 
   --font-display: var(--font-la-liga), var(--font-big-shoulders);
+  /* Nombre y número estampados en la espalda */
+  --font-dorsal: var(--font-la-liga), var(--font-big-shoulders);
   --font-sans: var(--font-barlow);
 
   --ease-athletic: cubic-bezier(0.2, 0.9, 0.1, 1);

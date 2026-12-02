@@ -31,6 +31,8 @@ export type Product = {
   images: { front: string; back?: string; extra?: { src: string; label: string }[] };
   /** Detalle por talla cuando cada unidad es distinta (p. ej. el jugador estampado). */
   sizeNotes?: Partial<Record<Size, string>>;
+  /** false: edición exclusiva, se vende sin nombre ni número. */
+  personalizable?: boolean;
   /** Modelo o corte de la marca (p. ej. "New Era 9SEVENTY"). */
   fit?: string;
   /** Color dominante: tiñe la luz del vestidor al seleccionar la camisa. */
@@ -103,6 +105,8 @@ export const products: Product[] = [
     versions: BOTH,
     stock: { S: 1, M: 2, L: 2, XL: 1 },
     images: { front: img("albiceleste-especial"), back: img("albiceleste-especial-espalda") },
+    // Edición Messi: exclusiva, ya trae su estampado
+    personalizable: false,
     color: "#7fb6e6",
     print: { fill: "#d9a520", outline: "#1b1b1b" },
     badge: "Últimas unidades",
