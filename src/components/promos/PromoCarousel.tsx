@@ -23,13 +23,31 @@ export function PromoCarousel({ promos }: { promos: Promo[] }) {
   const [userPaused, setUserPaused] = useState<boolean | null>(null);
   const [held, setHeld] = useState(false);
   const [visible, setVisible] = useState(true);
+  const [behindIntro, setBehindIntro] = useState(true);
   const reducedMotion = usePrefersReducedMotion();
   const section = useRef<HTMLElement>(null);
   const swipe = useRef<{ x: number; y: number } | null>(null);
 
   const stopped = userPaused ?? reducedMotion;
-  const running = !stopped && !held && visible;
+  const running = !stopped && !held && visible && !behindIntro;
   const go = (i: number) => setIndex((i + promos.length) % promos.length);
+
+  // Mientras la intro del logo tapa la página, la primera promo no gasta su tiempo
+  useEffect(() => {
+    const intro = document.getElementById("intro");
+    const covering = () => {
+      if (!intro?.isConnected || intro.hasAttribute("data-off")) return false;
+      const style = getComputedStyle(intro);
+      return style.display !== "none" && style.visibility !== "hidden";
+    };
+    // Se revisa cada 150 ms (sin intro, arranca en la primera revisión)
+    const wait = setInterval(() => {
+      if (covering()) return;
+      clearInterval(wait);
+      setBehindIntro(false);
+    }, 150);
+    return () => clearInterval(wait);
+  }, []);
 
   // Fuera de pantalla no corre: nadie se pierde una promo mientras ve otra sección
   useEffect(() => {
