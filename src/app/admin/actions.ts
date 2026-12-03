@@ -7,7 +7,8 @@ import { db, ENV } from "@/lib/db";
 
 const cookieOptions = {
   httpOnly: true,
-  secure: process.env.NODE_ENV === "production",
+  // Solo con https (Vercel): Safari no guarda cookies Secure en http://localhost
+  secure: Boolean(process.env.VERCEL),
   sameSite: "lax" as const,
   path: "/admin",
 };
