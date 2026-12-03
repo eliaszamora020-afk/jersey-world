@@ -66,7 +66,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <CartDrawer />
         <StoreHydrator />
         <VisitTracker />
-        <Analytics />
+        {/* El script de Analytics solo existe en Vercel (fuera de ahí da 404) */}
+        {process.env.VERCEL && <Analytics />}
         <SmoothScroll />
       </body>
     </html>
