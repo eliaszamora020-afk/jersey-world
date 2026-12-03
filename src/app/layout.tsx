@@ -10,6 +10,7 @@ import { StoreHydrator } from "@/store/hydration";
 import { VisitTracker } from "@/components/VisitTracker";
 import { Analytics } from "@vercel/analytics/next";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
+import { Intro } from "@/components/intro/Intro";
 import "./globals.css";
 
 // Títulos, precios y botones: La Liga 26/27 (befonts.com, uso comercial permitido; ver fonts/).
@@ -51,6 +52,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es" className={`${laLiga.variable} ${display.variable} ${body.variable} antialiased`}>
       <body className="flex min-h-dvh flex-col">
+        <Intro />
         <a
           href="#contenido"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-gold focus:px-4 focus:py-2 focus:text-ink"
