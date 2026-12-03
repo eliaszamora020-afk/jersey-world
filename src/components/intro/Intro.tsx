@@ -6,10 +6,10 @@ import "./intro.css";
 const SEEN_KEY = "jw-intro";
 
 // Corre mientras se lee el HTML, antes de que cargue React:
-// - si ya se vio en esta pestaña, se apaga sin mostrar ni un cuadro;
+// - si ya se vio en esta pestaña (o es el panel /admin), se apaga sin mostrar ni un cuadro;
 // - si no, un toque o una tecla la saltan desde el primer momento.
 const gate = `(function(){var el=document.getElementById("intro");if(!el)return;
-try{if(sessionStorage.getItem("${SEEN_KEY}")){el.setAttribute("data-off","");return}}catch(e){}
+try{if(location.pathname.indexOf("/admin")===0||sessionStorage.getItem("${SEEN_KEY}")){el.setAttribute("data-off","");return}}catch(e){}
 function skip(){el.setAttribute("data-skip","")}
 el.addEventListener("pointerdown",skip);addEventListener("keydown",skip);
 el.addEventListener("animationend",function(e){if(e.target===el&&!e.pseudoElement)removeEventListener("keydown",skip)})})()`;
