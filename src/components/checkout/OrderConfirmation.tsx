@@ -18,7 +18,7 @@ export function OrderConfirmation() {
   if (!order) {
     return (
       <div className="flex min-h-[50dvh] flex-col items-start justify-center gap-6">
-        <p className="text-lg text-muted">No encontramos un pedido reciente.</p>
+        <h1 className="font-display text-4xl font-black uppercase leading-none">No encontramos un pedido reciente</h1>
         <Link href="/catalogo" className="flex h-12 items-center bg-gold px-8 font-display text-base font-black uppercase tracking-wider text-ink">
           Ver catálogo
         </Link>
