@@ -24,6 +24,13 @@ export const POLICIES = [
     detail: `Lleva dos camisas de la misma versión y pagas ${formatPrice(VERSIONS.fanatico.pairPrice)} (${VERSIONS.fanatico.label}) o ${formatPrice(VERSIONS.pro.pairPrice)} (${VERSIONS.pro.label}). El descuento se aplica solo en el carrito. No aplica a la liquidación.`,
   },
   {
+    id: "3-mas-1",
+    title: "3 más 1 gratis",
+    short: "Lleva 4 camisas nuevas y la más barata te sale gratis.",
+    detail:
+      "De cada 4 camisas nuevas (puedes mezclar Fanático y Pro Player) la más barata sale gratis; si le agregas nombre y número, la personalización se cobra aparte. No se suma con la promo de 2 camisas: el carrito aplica sola la que más te ahorra. No aplica a la liquidación.",
+  },
+  {
     id: "atencion",
     title: "Atención por WhatsApp",
     short: "Lunes a sábado, de 8:00 a. m. a 8:00 p. m.",

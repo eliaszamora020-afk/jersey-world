@@ -5,6 +5,8 @@ import { CapCarousel } from "@/components/caps/CapCarousel";
 import { SaleSection } from "@/components/SaleSection";
 import { TrustStrip } from "@/components/TrustStrip";
 import { VestidorHero } from "@/components/vestidor/VestidorHero";
+import { PromoCarousel } from "@/components/promos/PromoCarousel";
+import { PROMOS } from "@/data/promos";
 import { Marquee } from "@/components/motion/Marquee";
 import { PageTransition } from "@/components/motion/PageTransition";
 import { Reveal } from "@/components/motion/Reveal";
@@ -14,6 +16,8 @@ export default function Home() {
 
   return (
     <PageTransition>
+      <PromoCarousel promos={PROMOS} />
+
       {/* El vestidor es de nuevos ingresos: la liquidación tiene su propia sección más abajo */}
       <VestidorHero products={jerseys.filter((p) => !isOnSale(p))} />
 

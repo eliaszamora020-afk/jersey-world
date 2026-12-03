@@ -52,11 +52,26 @@ const slug = (text: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
+type Offer = "promo" | "personalizable" | "liquidacion";
+
+const OFFER_LABEL: Record<Offer, string> = {
+  promo: "Promo 2 y 3 más 1",
+  personalizable: "Personalizables",
+  liquidacion: "Liquidación · L500",
+};
+
+/** Ofertas en las que entra un producto: las promos son de camisas nuevas (las que tienen versión). */
+function offersOf(p: Product): Offer[] {
+  if (isOnSale(p)) return ["liquidacion"];
+  if (!p.versions) return [];
+  return p.personalizable === false ? ["promo"] : ["promo", "personalizable"];
+}
+
 /** Valores de cada grupo que tiene un producto (la talla solo cuenta si hay stock). */
 function valuesOf(p: Product, group: Group): string[] {
   switch (group) {
     case "oferta":
-      return isOnSale(p) ? ["liquidacion"] : [];
+      return offersOf(p);
     case "categoria":
       return [p.category];
     case "equipo":
@@ -73,7 +88,7 @@ function valuesOf(p: Product, group: Group): string[] {
 }
 
 function labelOf(p: Product, group: Group, value: string) {
-  if (group === "oferta") return "Liquidación · L500";
+  if (group === "oferta") return OFFER_LABEL[value as Offer];
   if (group === "categoria") return capitalize(CATEGORY_LABEL[p.category].many);
   if (group === "equipo") return p.team;
   if (group === "liga") return p.league;

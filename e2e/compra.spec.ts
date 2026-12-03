@@ -133,3 +133,20 @@ test("Carrito vacío en checkout ofrece ir al catálogo", async ({ page }) => {
   await page.goto("/checkout");
   await expect(page.getByText("Tu carrito está vacío.")).toBeVisible();
 });
+
+test("3 más 1 gratis: con 4 camisas nuevas la más barata sale gratis (y gana a la promo de 2)", async ({ page }) => {
+  await openProduct(page, SLUG);
+  await pickSize(page, "M");
+  await cta(page).click();
+  const more = drawer(page).getByRole("button", { name: /^Una más de/ });
+  await more.click();
+  await more.click();
+  // 3 Fanático: todavía gana la promo de 2 (2970 − 280 = 2690 + 85)
+  await expect(drawer(page)).toContainText(/Promo 2 Fanático/);
+  await expect(drawer(page).locator("footer")).toContainText(/2,775/);
+  await more.click();
+  // 4 Fanático: 3 más 1 gratis (3960 − 990 = 2970 + 85) le gana a 2 pares (3400 + 85)
+  await expect(drawer(page)).toContainText(/3 más 1 gratis/);
+  await expect(drawer(page)).not.toContainText(/Promo 2 Fanático/);
+  await expect(drawer(page).locator("footer")).toContainText(/3,055/);
+});
