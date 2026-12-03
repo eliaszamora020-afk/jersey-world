@@ -12,6 +12,8 @@ const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/
 /** Cuenta una visita por teléfono y por día para el panel (visitas → pedidos). Va una vez en el layout. */
 export function VisitTracker() {
   useEffect(() => {
+    // El panel de la tienda no cuenta como visita
+    if (location.pathname.startsWith("/admin")) return;
     try {
       const day = today();
       if (localStorage.getItem(DAY_KEY) === day) return;

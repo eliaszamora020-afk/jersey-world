@@ -3,7 +3,8 @@ import "server-only";
 // Base de datos de pedidos y visitas (Postgres).
 // - Producción: Neon por HTTP, con DATABASE_URL (la crea la integración de Neon en Vercel).
 // - Local y pruebas: PGlite, un Postgres que corre dentro de Node (sin instalar nada).
-//   LOCAL_DB=memory lo deja en memoria (pruebas); si no, guarda en .pglite/.
+//   LOCAL_DB=memory lo deja en memoria (pruebas); si no, guarda en node_modules/.cache/jw-db
+//   (fuera de lo que vigila `next dev`: dentro del proyecto, cada escritura recargaba la página).
 // Sin DATABASE_URL en producción no se guarda nada y la tienda sigue funcionando igual.
 
 type Row = Record<string, unknown>;
@@ -48,7 +49,7 @@ async function connect(): Promise<Query | null> {
     query = (text, params) => sql.query(text, params) as Promise<Row[]>;
   } else if (process.env.LOCAL_DB || process.env.NODE_ENV !== "production") {
     const { PGlite } = await import("@electric-sql/pglite");
-    const db = new PGlite(process.env.LOCAL_DB === "memory" ? undefined : (process.env.LOCAL_DB ?? ".pglite"));
+    const db = new PGlite(process.env.LOCAL_DB === "memory" ? undefined : (process.env.LOCAL_DB ?? "node_modules/.cache/jw-db"));
     query = async (text, params) => (await db.query<Row>(text, params)).rows;
   } else {
     console.warn("[db] Sin DATABASE_URL: los pedidos y visitas no se guardan.");

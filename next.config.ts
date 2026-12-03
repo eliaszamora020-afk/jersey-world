@@ -54,6 +54,8 @@ const nextConfig: NextConfig = {
     "/producto/*/opengraph-image": ["./assets/og/**/*"],
   },
   partialPrefetching: true,
+  // PGlite (base local) carga su .wasm desde node_modules: no se empaqueta
+  serverExternalPackages: ["@electric-sql/pglite"],
   async redirects() {
     return RENAMED.map(([from, to]) => ({ source: `/producto/${from}`, destination: `/producto/${to}`, permanent: true }));
   },
