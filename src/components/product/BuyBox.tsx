@@ -124,7 +124,7 @@ export function BuyBox({ product }: { product: Product }) {
           </div>
           <p className="mt-3 text-sm text-gold">
             Promo: 2 {VERSIONS.fanatico.label} por {formatPrice(VERSIONS.fanatico.pairPrice)} · 2 {VERSIONS.pro.label} por{" "}
-            {formatPrice(VERSIONS.pro.pairPrice)}. Se aplica sola en el carrito.
+            {formatPrice(VERSIONS.pro.pairPrice)} · o 3 más 1 gratis. El carrito aplica sola la que más te ahorra.
           </p>
         </fieldset>
       )}
