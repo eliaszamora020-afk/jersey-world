@@ -7,6 +7,7 @@ import { Footer } from "@/components/Footer";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { StoreHydrator } from "@/store/hydration";
+import { VisitTracker } from "@/components/VisitTracker";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import "./globals.css";
 
@@ -63,6 +64,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <WhatsAppButton />
         <CartDrawer />
         <StoreHydrator />
+        <VisitTracker />
         <SmoothScroll />
       </body>
     </html>

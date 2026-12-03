@@ -4,7 +4,9 @@ import type { MouseEvent } from "react";
 import { useRouter } from "next/navigation";
 import { addressComplete } from "@/config/shipping";
 import { resolveLines } from "@/lib/cart";
+import { beacon } from "@/lib/beacon";
 import { buildOrder } from "@/lib/order";
+import { toPayload } from "@/lib/orderRecord";
 import { getPaymentMethod } from "@/lib/payments";
 import { useCart } from "@/store/cart";
 import { useCheckout } from "@/store/checkout";
@@ -38,6 +40,8 @@ export function useSendOrder(onSent?: () => void) {
     const order = buildOrder(lines, delivery, address, "whatsapp");
     const { redirectUrl } = getPaymentMethod("whatsapp").complete(order);
     setLastOrder(order);
+    // Queda registrado para el panel de ventas (/admin); WhatsApp se abre igual aunque falle
+    beacon("/api/pedidos", toPayload(order));
     window.open(redirectUrl, "_blank", "noopener");
     clearCart();
     onSent?.();
