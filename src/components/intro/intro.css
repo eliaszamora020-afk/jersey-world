@@ -1,4 +1,4 @@
-/* Intro "Golazo" (~1.7 s): balón → impacto en la red → logo → el telón sube. */
+/* Intro "Golazo" (2 s exactos): balón → impacto en la red → logo → el telón sube (1.55 s + 0.45 s). */
 
 .intro {
   position: fixed;
@@ -10,7 +10,7 @@
   background: var(--color-ink);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  animation: intro-curtain 0.45s cubic-bezier(0.7, 0, 0.2, 1) 1.25s forwards;
+  animation: intro-curtain 0.45s cubic-bezier(0.7, 0, 0.2, 1) 1.55s forwards;
 }
 
 /* Destello de la cámara en el impacto */
