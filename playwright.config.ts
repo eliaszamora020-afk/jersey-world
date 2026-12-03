@@ -22,6 +22,8 @@ export default defineConfig({
   webServer: {
     command: `npx next start -p ${PORT}`,
     url: `http://localhost:${PORT}`,
+    // Base en memoria (no ensucia datos) y contraseña fija para probar el panel
+    env: { LOCAL_DB: "memory", ADMIN_PASSWORD: "clave-de-pruebas" },
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },
