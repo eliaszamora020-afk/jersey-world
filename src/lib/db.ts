@@ -27,6 +27,7 @@ const SCHEMA = `
     total         int NOT NULL,
     lineas        jsonb NOT NULL
   );
+  ALTER TABLE pedidos ADD COLUMN IF NOT EXISTS promos jsonb NOT NULL DEFAULT '[]'::jsonb;
   CREATE INDEX IF NOT EXISTS pedidos_entorno_creado ON pedidos (entorno, creado DESC);
   CREATE TABLE IF NOT EXISTS visitas (
     dia        date NOT NULL,

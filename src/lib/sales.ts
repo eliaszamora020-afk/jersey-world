@@ -1,5 +1,6 @@
 import "server-only";
 
+import { getProduct, isOnSale } from "@/data/products";
 import { db, ENV } from "./db";
 
 // Números del panel /admin. Todo se cuenta en hora de Honduras y solo del entorno actual
@@ -14,7 +15,19 @@ export const PERIODS = [
 export type PeriodId = (typeof PERIODS)[number]["id"];
 
 export type OrderStatus = "pendiente" | "pagado" | "cancelado";
-export type SavedLine = { nombre: string; talla: string; cantidad: number; version: string | null; personalizacion: string | null; precio: number };
+export type SavedLine = {
+  slug: string;
+  nombre: string;
+  talla: string;
+  cantidad: number;
+  version: string | null;
+  personalizacion: string | null;
+  precio: number;
+  /** Se guardan desde dic. 2026; en pedidos anteriores salen del catálogo con el slug. */
+  categoria?: "camisa" | "gorra";
+  liquidacion?: boolean;
+};
+export type SavedPromo = { nombre: string; monto: number };
 export type SavedOrder = {
   id: string;
   creado: string;
@@ -25,8 +38,19 @@ export type SavedOrder = {
   ciudad: string | null;
   unidades: number;
   total: number;
+  descuento: number;
   lineas: SavedLine[];
+  promos: SavedPromo[];
 };
+
+/** Camisa o gorra, y si era de liquidación: lo guardado en el pedido o, si es viejo, lo del catálogo. */
+export function lineKind(l: SavedLine) {
+  const product = getProduct(l.slug);
+  return {
+    categoria: l.categoria ?? product?.category ?? "camisa",
+    liquidacion: l.liquidacion ?? (product ? isOnSale(product) : false),
+  };
+}
 
 const TODAY = "(now() AT TIME ZONE 'America/Tegucigalpa')::date";
 /** Pedidos desde el inicio del período ($2 = días, incluido hoy). */
@@ -35,7 +59,7 @@ const IN_PERIOD = `entorno = $1 AND (creado AT TIME ZONE 'America/Tegucigalpa'):
 export async function salesReport(days: number) {
   const params = [ENV, days];
   const chartDays = Math.min(days, 30);
-  const [summary, visits, daily, products, sizes, places, orders] = await Promise.all([
+  const [summary, visits, daily, lines, sizes, places, promos, orders] = await Promise.all([
     db<{ pedidos: number; pagados: number; cancelados: number; ingresos: number; camisas: number }>(
       `SELECT count(*)::int AS pedidos,
               count(*) FILTER (WHERE estado = 'pagado')::int AS pagados,
@@ -54,11 +78,12 @@ export async function salesReport(days: number) {
        ORDER BY g.d`,
       [ENV, chartDays],
     ),
-    db<{ nombre: string; unidades: number }>(
-      `SELECT l->>'nombre' AS nombre, sum((l->>'cantidad')::int)::int AS unidades
+    db<SavedLine & { unidades: number }>(
+      `SELECT l->>'slug' AS slug, l->>'nombre' AS nombre, l->>'categoria' AS categoria,
+              (l->>'liquidacion')::boolean AS liquidacion, sum((l->>'cantidad')::int)::int AS unidades
        FROM pedidos, jsonb_array_elements(lineas) AS l
        WHERE ${IN_PERIOD} AND estado <> 'cancelado'
-       GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 5`,
+       GROUP BY 1, 2, 3, 4`,
       params,
     ),
     db<{ talla: string; unidades: number }>(
@@ -75,8 +100,17 @@ export async function salesReport(days: number) {
        GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 6`,
       params,
     ),
+    // Una fila por promo; se quita el "(×2)" para juntar la misma promo usada varias veces
+    db<{ nombre: string; pedidos: number; monto: number }>(
+      `SELECT regexp_replace(p->>'nombre', ' \\(×[0-9]+\\)$', '') AS nombre,
+              count(DISTINCT id)::int AS pedidos, sum((p->>'monto')::int)::int AS monto
+       FROM pedidos, jsonb_array_elements(promos) AS p
+       WHERE ${IN_PERIOD} AND estado <> 'cancelado'
+       GROUP BY 1 ORDER BY 2 DESC, 1`,
+      params,
+    ),
     db<SavedOrder>(
-      `SELECT id, creado, estado, entrega, punto_pickup, departamento, ciudad, unidades, total, lineas
+      `SELECT id, creado, estado, entrega, punto_pickup, departamento, ciudad, unidades, total, descuento, lineas, promos
        FROM pedidos WHERE ${IN_PERIOD} ORDER BY creado DESC LIMIT 200`,
       params,
     ),
@@ -93,10 +127,28 @@ export async function salesReport(days: number) {
     cierre: s.pedidos ? s.pagados / s.pedidos : null,
     ticket: s.pagados ? Math.round(s.ingresos / s.pagados) : null,
     daily: daily ?? [],
-    products: products ?? [],
+    ...rankings(lines ?? [], promos ?? []),
     sizes: sizes ?? [],
     places: places ?? [],
     orders: (orders ?? []).map((o) => ({ ...o, creado: new Date(o.creado).toISOString() })),
+  };
+}
+
+/** Camisas y gorras más pedidas por separado, y las promos usadas (la liquidación cuenta como una). */
+function rankings(lines: (SavedLine & { unidades: number })[], promos: { nombre: string; pedidos: number; monto: number }[]) {
+  const top = (categoria: "camisa" | "gorra") => {
+    const units = new Map<string, number>();
+    for (const l of lines) if (lineKind(l).categoria === categoria) units.set(l.nombre, (units.get(l.nombre) ?? 0) + l.unidades);
+    return [...units].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 5);
+  };
+  const liquidacion = lines.filter((l) => lineKind(l).liquidacion).reduce((sum, l) => sum + l.unidades, 0);
+  return {
+    topCamisas: top("camisa"),
+    topGorras: top("gorra"),
+    promos: [
+      ...promos.map((p) => ({ ...p, unidades: 0 })),
+      ...(liquidacion ? [{ nombre: "Liquidación L500", pedidos: 0, monto: 0, unidades: liquidacion }] : []),
+    ],
   };
 }
 
