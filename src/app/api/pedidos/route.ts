@@ -1,4 +1,5 @@
 import { db, ENV } from "@/lib/db";
+import { isOnSale } from "@/data/products";
 import { countOf, resolveLines } from "@/lib/cart";
 import { parsePayload } from "@/lib/orderRecord";
 import { totalsOf } from "@/lib/pricing";
@@ -14,6 +15,8 @@ export async function POST(request: Request) {
   const saved = lines.map((l) => ({
     slug: l.product.slug,
     nombre: l.product.name,
+    categoria: l.product.category,
+    liquidacion: isOnSale(l.product),
     talla: l.size,
     cantidad: l.qty,
     version: l.version ?? null,
@@ -22,8 +25,8 @@ export async function POST(request: Request) {
   }));
 
   await db(
-    `INSERT INTO pedidos (id, entorno, entrega, punto_pickup, departamento, ciudad, unidades, subtotal, descuento, envio, total, lineas)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12::jsonb)
+    `INSERT INTO pedidos (id, entorno, entrega, punto_pickup, departamento, ciudad, unidades, subtotal, descuento, envio, total, lineas, promos)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12::jsonb, $13::jsonb)
      ON CONFLICT (id) DO NOTHING`,
     [
       payload.id,
@@ -38,6 +41,8 @@ export async function POST(request: Request) {
       totals.shipping,
       totals.total,
       JSON.stringify(saved),
+      // Qué promos se aplicaron y cuánto descontó cada una (p. ej. "3 más 1 gratis")
+      JSON.stringify(totals.discounts.map((d) => ({ nombre: d.label, monto: d.amount }))),
     ],
   );
   return new Response(null, { status: 204 });

@@ -1,6 +1,6 @@
 import { setStatus } from "@/app/admin/actions";
 import { formatPrice } from "@/lib/format";
-import type { OrderStatus, SavedOrder } from "@/lib/sales";
+import { lineKind, type OrderStatus, type SavedOrder } from "@/lib/sales";
 
 const STATUS: Record<OrderStatus, { label: string; className: string }> = {
   pendiente: { label: "Por cerrar", className: "border-gold text-gold" },
@@ -11,7 +11,7 @@ const STATUS: Record<OrderStatus, { label: string; className: string }> = {
 const when = (iso: string) =>
   new Date(iso).toLocaleString("es-HN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Tegucigalpa" });
 
-/** Un pedido con sus camisas, la entrega y los botones para marcarlo pagado o cancelado. */
+/** Un pedido con sus camisas y gorras, las promos aplicadas, la entrega y los botones para marcarlo pagado o cancelado. */
 export function OrderCard({ order: o }: { order: SavedOrder }) {
   const status = STATUS[o.estado];
   const place = o.entrega === "pickup" ? `Pickup · ${o.punto_pickup}` : [o.ciudad, o.departamento].filter(Boolean).join(", ") || "Envío";
@@ -26,16 +26,30 @@ export function OrderCard({ order: o }: { order: SavedOrder }) {
         {when(o.creado)} · {place}
       </p>
       <ul className="mt-3 grid gap-1 text-sm">
-        {o.lineas.map((l, i) => (
-          <li key={i} className="flex justify-between gap-3">
-            <span className="min-w-0">
-              {l.cantidad} × {l.nombre}
-              <span className="text-muted">
-                {" "}
-                · {[l.version === "pro" ? "Pro Player" : l.version === "fanatico" ? "Fanático" : null, `Talla ${l.talla}`, l.personalizacion].filter(Boolean).join(" · ")}
+        {o.lineas.map((l, i) => {
+          const kind = lineKind(l);
+          return (
+            <li key={i} className="flex justify-between gap-3">
+              <span className="min-w-0">
+                <Tag>{kind.categoria === "gorra" ? "Gorra" : "Camisa"}</Tag>
+                {kind.liquidacion && <Tag gold>Liquidación</Tag>}
+                {l.cantidad} × {l.nombre}
+                <span className="text-muted">
+                  {" "}
+                  · {[l.version === "pro" ? "Pro Player" : l.version === "fanatico" ? "Fanático" : null, `Talla ${l.talla}`, l.personalizacion].filter(Boolean).join(" · ")}
+                </span>
               </span>
+              <span className="shrink-0 tabular-nums text-muted">{formatPrice(l.precio * l.cantidad)}</span>
+            </li>
+          );
+        })}
+        {(o.promos ?? []).map((p) => (
+          <li key={p.nombre} className="flex justify-between gap-3 text-gold">
+            <span className="min-w-0">
+              <Tag gold>Promo</Tag>
+              {p.nombre}
             </span>
-            <span className="shrink-0 tabular-nums text-muted">{formatPrice(l.precio * l.cantidad)}</span>
+            <span className="shrink-0 tabular-nums">−{formatPrice(p.monto)}</span>
           </li>
         ))}
       </ul>
@@ -64,5 +78,13 @@ function StatusButton({ value, label, primary = false }: { value: OrderStatus; l
     >
       {label}
     </button>
+  );
+}
+
+function Tag({ children, gold = false }: { children: React.ReactNode; gold?: boolean }) {
+  return (
+    <span className={`mr-1.5 inline-block border px-1.5 align-[1px] text-[10px] font-semibold uppercase tracking-wider ${gold ? "border-gold/60 text-gold" : "border-line text-muted"}`}>
+      {children}
+    </span>
   );
 }

@@ -53,7 +53,15 @@ export function Dashboard({ report: r, period }: { report: SalesReport; period: 
       </section>
 
       <div className="mt-10 grid gap-8 md:grid-cols-3">
-        <Ranking title="Lo más pedido" rows={r.products.map((p) => [p.nombre, p.unidades])} unit="u." />
+        <Ranking title="Camisas más pedidas" rows={r.topCamisas} unit="u." />
+        <Ranking title="Gorras más pedidas" rows={r.topGorras} unit="u." />
+        <Ranking
+          title="Promos usadas"
+          rows={r.promos.map((p) =>
+            p.unidades ? [p.nombre, p.unidades, `${p.unidades} u.`] : [p.nombre, p.pedidos, `${p.pedidos} ped. · −${formatPrice(p.monto)}`],
+          )}
+          unit="ped."
+        />
         <Ranking title="Tallas" rows={r.sizes.map((s) => [s.talla, s.unidades])} unit="u." />
         <Ranking title="De dónde piden" rows={r.places.map((p) => [p.lugar, p.pedidos])} unit="ped." />
       </div>
@@ -87,19 +95,20 @@ function Kpi({ label, value, note, highlight = false }: { label: string; value: 
   );
 }
 
-function Ranking({ title, rows, unit }: { title: string; rows: [string, number][]; unit: string }) {
+/** Filas: [nombre, cantidad] o [nombre, cantidad, texto que reemplaza "cantidad unidad"]. */
+function Ranking({ title, rows, unit }: { title: string; rows: ([string, number] | [string, number, string])[]; unit: string }) {
   const max = Math.max(1, ...rows.map(([, n]) => n));
   return (
     <section>
       <h2 className="font-display text-xl font-black uppercase">{title}</h2>
       {rows.length ? (
         <ol className="mt-3 grid gap-2">
-          {rows.map(([name, n]) => (
+          {rows.map(([name, n, text]) => (
             <li key={name}>
               <div className="flex justify-between gap-3 text-sm">
                 <span className="min-w-0 truncate">{name}</span>
                 <span className="shrink-0 tabular-nums text-muted">
-                  {n} {unit}
+                  {text ?? `${n} ${unit}`}
                 </span>
               </div>
               <div className="mt-1 h-1.5 bg-line">
