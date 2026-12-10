@@ -9,10 +9,10 @@ test("El carrusel de promos cambia con las flechas y se puede pausar", async ({ 
   await page.getByRole("button", { name: "Pausar promos" }).click();
   await expect(page.getByRole("button", { name: "Reanudar promos" })).toBeVisible();
   await page.getByRole("button", { name: "Promo siguiente" }).click();
-  await expect(active(page)).toHaveAttribute("aria-label", /2 de 3: Personalízala/);
+  await expect(active(page)).toHaveAttribute("aria-label", /2 de 3: Personalizado/);
   await page.getByRole("button", { name: "Promo anterior" }).click();
   await page.getByRole("button", { name: "Promo anterior" }).click();
-  await expect(active(page)).toHaveAttribute("aria-label", /3 de 3: 3 más 1 gratis/);
+  await expect(active(page)).toHaveAttribute("aria-label", /3 de 3: Promo 3 más 1/);
   // Solo el banner activo se puede tocar o enfocar
   await expect(carousel(page).getByRole("link", { name: /Elegir mis 4/ })).toBeVisible();
   await expect(carousel(page).getByRole("link", { name: /Arma tu par/ })).toHaveCount(0);
