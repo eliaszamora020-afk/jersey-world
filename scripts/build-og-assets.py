@@ -21,6 +21,7 @@ for folder, fit in (("jerseys", "height"), ("gorras", "width")):
         if fit == "height":
             im = im.resize((round(im.width * HEIGHT / im.height), HEIGHT), Image.LANCZOS)
         else:
+            im = im.crop(im.getbbox())  # las gorras traen lienzo con aire alrededor
             im = im.resize((WIDTH, round(im.height * WIDTH / im.width)), Image.LANCZOS)
         im.save(OUT / f"{src.stem}.png", optimize=True)
         print(src.stem)
