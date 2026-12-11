@@ -13,6 +13,8 @@ const TURN_SECONDS = 38;
 /** Segundos que se queda quieta la gorra elegida antes de que el anillo vuelva a girar. */
 const HOLD_SECONDS = 2.5;
 const DRAG_THRESHOLD = 6;
+/** Reflejo tenue de cada gorra en el piso (la foto deja ~6 % libre abajo). Inline: el CSS del build descarta la propiedad. */
+const REFLECTION = "below calc(var(--cap-h) * -0.07) linear-gradient(to bottom, transparent 62%, rgb(0 0 0 / 0.22))";
 
 type Layout = { radius: number; capW: number; capH: number };
 
@@ -22,10 +24,10 @@ function layoutFor(width: number, count: number): Layout {
   if (width < 768) {
     // Celular: una gorra al frente y las vecinas asomándose por los lados
     const capW = Math.min(220, width * 0.52);
-    return { capW, capH: capW * 0.78, radius: Math.max(capW * 2.2, spaced(capW, 1.1)) };
+    return { capW, capH: capW * 0.78, radius: Math.max(capW * 2.2, spaced(capW, 1.25)) };
   }
   const capW = Math.min(290, width * 0.2);
-  return { capW, capH: capW * 0.78, radius: Math.max(Math.min(740, width * 0.5), spaced(capW, 1.15)) };
+  return { capW, capH: capW * 0.78, radius: Math.max(Math.min(820, width * 0.56), spaced(capW, 1.4)) };
 }
 
 /** Física del anillo, fuera de React: se escribe directo en el DOM en cada cuadro. */
@@ -155,8 +157,9 @@ export function CapCarousel({ caps }: { caps: Product[] }) {
         const roll = still ? 0 : Math.sin(time * 0.9 + i * 2.3) * 3.5;
         li.style.transform =
           `translate3d(${(sin * radius).toFixed(1)}px, ${(bob - spot * capH * 0.08).toFixed(1)}px, ${(cos * radius).toFixed(1)}px) ` +
-          `rotateY(${(sin * 38).toFixed(2)}deg) rotateZ(${roll.toFixed(2)}deg) scale(${(1 + spot * 0.24).toFixed(3)})`;
-        li.style.opacity = (0.16 + 0.84 * depth ** 2.4).toFixed(3);
+          `rotateY(${(sin * 38).toFixed(2)}deg) rotateZ(${roll.toFixed(2)}deg) scale(${(0.86 + spot * 0.4).toFixed(3)})`;
+        // Las de atrás casi desaparecen para que no ensucien; las de los lados acompañan a la del frente
+        li.style.opacity = (0.04 + 0.96 * depth ** 3.2).toFixed(3);
       }
 
       // El anillo completo se inclina hacia el puntero; el piso gira con las gorras
@@ -297,7 +300,8 @@ export function CapCarousel({ caps }: { caps: Product[] }) {
                   onClick={onCapClick(i)}
                   onFocus={() => !m.current.dragging && goTo(i)}
                   aria-label={`${p.name}, ${formatPrice(p.price)}`}
-                  className="block size-full rounded-lg outline-offset-4 focus-visible:outline-2 focus-visible:outline-gold"
+                  className="relative block size-full rounded-lg outline-offset-4 focus-visible:outline-2 focus-visible:outline-gold"
+                  style={{ WebkitBoxReflect: REFLECTION }}
                 >
                   <Image
                     src={p.images.front}
@@ -305,7 +309,7 @@ export function CapCarousel({ caps }: { caps: Product[] }) {
                     fill
                     draggable={false}
                     sizes="(min-width: 768px) 320px, 240px"
-                    className="object-contain [filter:drop-shadow(0_26px_22px_rgba(0,0,0,0.6))]"
+                    className="object-contain [filter:drop-shadow(0_18px_16px_rgba(0,0,0,0.55))]"
                   />
                 </Link>
               </li>

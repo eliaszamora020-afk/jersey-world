@@ -38,17 +38,19 @@ NAMES = {
     "10.png": "toros-11-palmeras",
     "11.png": "flechas-edicion-mexico",
     "12.png": "papaya-edicion-australia",
-    # Liquidación de fin de año (fotos del PDF recortadas; c14 y c18 son fotos oficiales)
-    "c-p01-limpia.png": "los-angeles-dodgers-rosa",
-    "c-p04-limpia.png": "mercedes-amg-trucker-azul",
-    "c-p05-limpia.png": "mercedes-amg-estampado-azul",
-    "c-p08-limpia.png": "mclaren-papaya-parches",
+    # Liquidación de fin de año. c14 y c18 son fotos oficiales. Las ia-* son las fotos del PDF
+    # (tomadas de frente y desde arriba) rehechas de perfil con IA a partir de la foto real;
+    # los originales generados están en jersey-world-assets/gorras-ia.
+    "ia-dodgers.png": "los-angeles-dodgers-rosa",
+    "ia-merc-trucker.png": "mercedes-amg-trucker-azul",
+    "ia-merc-estampado.png": "mercedes-amg-estampado-azul",
+    "ia-mcl-parches.png": "mclaren-papaya-parches",
     "c14-limpia.png": "ferrari-fan-rosso-corsa",
     "c18-limpia.png": "mclaren-repreve-2023",
-    "c-p12-limpia.png": "red-bull-racing-crema-rosa",
-    "c-p13-limpia.png": "mclaren-miami-ilustrada",
-    "c-p21-limpia.png": "red-bull-max-verstappen-tropical",
-    "c-p22-limpia.png": "max-verstappen-world-champion",
+    "ia-rb-crema.png": "red-bull-racing-crema-rosa",
+    "ia-mcl-miami.png": "mclaren-miami-ilustrada",
+    "ia-rb-tropical.png": "red-bull-max-verstappen-tropical",
+    "ia-max-wc.png": "max-verstappen-world-champion",
 }
 
 
