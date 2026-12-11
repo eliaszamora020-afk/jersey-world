@@ -52,6 +52,15 @@ export function OrderCard({ order: o }: { order: SavedOrder }) {
             <span className="shrink-0 tabular-nums">−{formatPrice(p.monto)}</span>
           </li>
         ))}
+        {o.gorra_gratis && (
+          <li className="flex justify-between gap-3 text-gold">
+            <span className="min-w-0">
+              <Tag gold>Regalo</Tag>1 × {o.gorra_gratis}
+              <span className="text-gold/70"> · Gorra gratis</span>
+            </span>
+            <span className="shrink-0">Gratis</span>
+          </li>
+        )}
       </ul>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
         <p className="font-display text-2xl font-extrabold tabular-nums">{formatPrice(o.total)}</p>

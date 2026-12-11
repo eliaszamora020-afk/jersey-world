@@ -1,6 +1,7 @@
 import { VERSIONS } from "./products";
 import { CUSTOM_PRICE } from "@/lib/customization";
 import { formatPrice } from "@/lib/format";
+import { GIFT_CAP } from "@/lib/giftCap";
 
 // Promos del carrusel de la home. Cada una es un banner diseñado (1920×720) con el texto ya
 // puesto en la imagen; aquí va el mismo texto para lectores de pantalla y buscadores.
@@ -19,6 +20,14 @@ export type Promo = {
 const { fanatico, pro } = VERSIONS;
 
 export const PROMOS: Promo[] = [
+  {
+    id: "gorra-gratis",
+    kicker: "Solo en la página web",
+    title: "Gorra gratis",
+    text: `Para los primeros ${GIFT_CAP.limit} compradores con compras de ${formatPrice(GIFT_CAP.minimum)} en adelante.`,
+    cta: { label: "Comprar ahora", href: "/catalogo" },
+    banner: "/images/promos/gorra-gratis.jpg",
+  },
   {
     id: "promo-2",
     kicker: "Promo 2 camisas",

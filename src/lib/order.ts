@@ -6,6 +6,7 @@ import type { ResolvedLine } from "./cart";
 import { type Customization, customLabel } from "./customization";
 import { formatPrice } from "./format";
 import type { PaymentMethodId } from "./payments";
+import { giftEligible, isGiftOption } from "./giftCap";
 import { type Totals, totalsOf } from "./pricing";
 
 export type OrderLine = {
@@ -28,6 +29,8 @@ export type Order = {
   address?: Address;
   totals: Totals;
   payment: PaymentMethodId;
+  /** Gorra de regalo (promo Gorra gratis), si el pedido llegó al mínimo. */
+  gift?: { slug: string; name: string };
 };
 
 /** JW-4F7K: corto para dictarlo por teléfono, sin letras que se confunden (0/O, 1/I). */
@@ -49,8 +52,23 @@ export const toOrderLines = (resolved: ResolvedLine[]): OrderLine[] =>
     ...(l.custom ? { custom: l.custom } : {}),
   }));
 
-export function buildOrder(resolved: ResolvedLine[], delivery: Delivery, address: Address, payment: PaymentMethodId): Order {
+/** La gorra de regalo solo entra si el pedido llega al mínimo y esa gorra sigue disponible. */
+export function giftFor(lines: Pick<OrderLine, "slug" | "qty" | "unitPrice" | "version">[], giftSlug: string | null | undefined) {
+  if (!giftSlug || !giftEligible(totalsOf(lines, { mode: "envio" }))) return undefined;
+  const inCart = (slug: string) => lines.filter((l) => l.slug === slug).reduce((n, l) => n + l.qty, 0);
+  const cap = isGiftOption(giftSlug, inCart) ? getProduct(giftSlug) : undefined;
+  return cap ? { slug: cap.slug, name: cap.name } : undefined;
+}
+
+export function buildOrder(
+  resolved: ResolvedLine[],
+  delivery: Delivery,
+  address: Address,
+  payment: PaymentMethodId,
+  giftSlug?: string | null,
+): Order {
   const lines = toOrderLines(resolved);
+  const gift = giftFor(lines, giftSlug);
   return {
     id: orderId(),
     createdAt: new Date().toISOString(),
@@ -59,6 +77,7 @@ export function buildOrder(resolved: ResolvedLine[], delivery: Delivery, address
     ...(delivery.mode === "envio" ? { address } : {}),
     totals: totalsOf(lines, delivery),
     payment,
+    ...(gift ? { gift } : {}),
   };
 }
 
@@ -84,6 +103,7 @@ export function orderMessage(order: Order, paymentLine: string) {
     `¡Hola ${store.name}! Quiero confirmar este pedido:`,
     "",
     ...order.lines.map((l) => `• ${l.name} — ${lineDetail(l)} × ${l.qty} — ${formatPrice(l.unitPrice * l.qty)}`),
+    ...(order.gift ? [`🎁 *Gorra gratis:* ${order.gift.name} — Talla única — Gratis`] : []),
     "",
     `Subtotal: ${formatPrice(totals.subtotal)}`,
     ...totals.discounts.map((d) => `${d.label}: −${formatPrice(d.amount)}`),

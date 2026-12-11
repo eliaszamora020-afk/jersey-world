@@ -2,6 +2,8 @@ import "server-only";
 
 import { getProduct, isOnSale } from "@/data/products";
 import { db, ENV } from "./db";
+import { GIFT_CAP } from "./giftCap";
+import { giftsGiven } from "./giftCount";
 
 // Números del panel /admin. Todo se cuenta en hora de Honduras y solo del entorno actual
 // (producción no mezcla los pedidos de prueba de local o de las vistas previas).
@@ -41,6 +43,8 @@ export type SavedOrder = {
   descuento: number;
   lineas: SavedLine[];
   promos: SavedPromo[];
+  /** Nombre de la gorra de regalo (promo Gorra gratis), si la llevó. */
+  gorra_gratis: string | null;
 };
 
 /** Camisa o gorra, y si era de liquidación: lo guardado en el pedido o, si es viejo, lo del catálogo. */
@@ -59,7 +63,7 @@ const IN_PERIOD = `entorno = $1 AND (creado AT TIME ZONE 'America/Tegucigalpa'):
 export async function salesReport(days: number) {
   const params = [ENV, days];
   const chartDays = Math.min(days, 30);
-  const [summary, visits, daily, lines, sizes, places, promos, orders] = await Promise.all([
+  const [summary, visits, daily, lines, sizes, places, promos, orders, gifts, giftsTotal] = await Promise.all([
     db<{ pedidos: number; pagados: number; cancelados: number; ingresos: number; camisas: number }>(
       `SELECT count(*)::int AS pedidos,
               count(*) FILTER (WHERE estado = 'pagado')::int AS pagados,
@@ -110,10 +114,12 @@ export async function salesReport(days: number) {
       params,
     ),
     db<SavedOrder>(
-      `SELECT id, creado, estado, entrega, punto_pickup, departamento, ciudad, unidades, total, descuento, lineas, promos
+      `SELECT id, creado, estado, entrega, punto_pickup, departamento, ciudad, unidades, total, descuento, lineas, promos, gorra_gratis
        FROM pedidos WHERE ${IN_PERIOD} ORDER BY creado DESC LIMIT 200`,
       params,
     ),
+    db<{ n: number }>(`SELECT count(*)::int AS n FROM pedidos WHERE ${IN_PERIOD} AND estado <> 'cancelado' AND gorra_gratis IS NOT NULL`, params),
+    giftsGiven(),
   ]);
   if (!summary) return null;
 
@@ -127,7 +133,9 @@ export async function salesReport(days: number) {
     cierre: s.pedidos ? s.pagados / s.pedidos : null,
     ticket: s.pagados ? Math.round(s.ingresos / s.pagados) : null,
     daily: daily ?? [],
-    ...rankings(lines ?? [], promos ?? []),
+    ...rankings(lines ?? [], promos ?? [], gifts?.[0]?.n ?? 0),
+    // Gorras gratis desde que empezó la promo (no solo del período): cuántas quedan de las 30
+    gorrasGratis: { dadas: giftsTotal, limite: GIFT_CAP.limit },
     sizes: sizes ?? [],
     places: places ?? [],
     orders: (orders ?? []).map((o) => ({ ...o, creado: new Date(o.creado).toISOString() })),
@@ -135,7 +143,11 @@ export async function salesReport(days: number) {
 }
 
 /** Camisas y gorras más pedidas por separado, y las promos usadas (la liquidación cuenta como una). */
-function rankings(lines: (SavedLine & { unidades: number })[], promos: { nombre: string; pedidos: number; monto: number }[]) {
+function rankings(
+  lines: (SavedLine & { unidades: number })[],
+  promos: { nombre: string; pedidos: number; monto: number }[],
+  gifts: number,
+) {
   const top = (categoria: "camisa" | "gorra") => {
     const units = new Map<string, number>();
     for (const l of lines) if (lineKind(l).categoria === categoria) units.set(l.nombre, (units.get(l.nombre) ?? 0) + l.unidades);
@@ -148,6 +160,7 @@ function rankings(lines: (SavedLine & { unidades: number })[], promos: { nombre:
     promos: [
       ...promos.map((p) => ({ ...p, unidades: 0 })),
       ...(liquidacion ? [{ nombre: "Liquidación L500", pedidos: 0, monto: 0, unidades: liquidacion }] : []),
+      ...(gifts ? [{ nombre: "Gorra gratis", pedidos: 0, monto: 0, unidades: gifts }] : []),
     ],
   };
 }

@@ -8,7 +8,18 @@ import { lineDetail, type OrderLine } from "@/lib/order";
 import type { Totals } from "@/lib/pricing";
 
 /** Resumen de solo lectura: camisas, promos, entrega y total. */
-export function OrderSummary({ lines, totals, delivery }: { lines: OrderLine[]; totals: Totals; delivery: Delivery }) {
+export function OrderSummary({
+  lines,
+  totals,
+  delivery,
+  gift,
+}: {
+  lines: OrderLine[];
+  totals: Totals;
+  delivery: Delivery;
+  gift?: { slug: string; name: string };
+}) {
+  const giftCap = gift && getProduct(gift.slug);
   return (
     <div>
       <ul className="divide-y divide-line">
@@ -30,9 +41,21 @@ export function OrderSummary({ lines, totals, delivery }: { lines: OrderLine[]; 
             </li>
           );
         })}
+        {gift && (
+          <li className="flex items-center gap-3 py-3">
+            <div className="relative aspect-[4/5] w-14 shrink-0 bg-ink">
+              {giftCap && <Image src={giftCap.images.front} alt="" fill sizes="56px" className="object-contain p-1" />}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-display text-base font-extrabold uppercase leading-tight">{gift.name}</p>
+              <p className="text-sm text-gold">Gorra gratis · Talla única</p>
+            </div>
+            <p className="shrink-0 text-sm text-gold">Gratis</p>
+          </li>
+        )}
       </ul>
       <div className="mt-3 border-t border-line pt-4">
-        <TotalsList totals={totals} delivery={delivery} />
+        <TotalsList totals={totals} delivery={delivery} gift={gift?.name} />
       </div>
     </div>
   );

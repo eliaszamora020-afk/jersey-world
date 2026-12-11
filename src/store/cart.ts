@@ -11,6 +11,9 @@ export type LineId = Pick<CartLine, "slug" | "size" | "version" | "custom">;
 
 type CartState = {
   lines: CartLine[];
+  /** Gorra de regalo elegida (promo Gorra gratis); cuenta solo si el carrito llega al mínimo. */
+  gift: string | null;
+  setGift: (slug: string | null) => void;
   drawerOpen: boolean;
   add: (id: LineId, qty?: number) => void;
   setQty: (id: LineId, qty: number) => void;
@@ -45,7 +48,9 @@ export const useCart = create<CartState>()(
   persist(
     (set) => ({
       lines: [],
+      gift: null,
       drawerOpen: false,
+      setGift: (gift) => set({ gift }),
       add: (id, qty = 1) =>
         set(({ lines }) => {
           const current = lines.find((l) => same(l, id))?.qty ?? 0;
@@ -60,7 +65,7 @@ export const useCart = create<CartState>()(
           lines: lines.map((l) => (same(l, id) ? { ...l, qty: Math.min(lineMax(lines, id), qty) } : l)).filter((l) => l.qty > 0),
         })),
       remove: (id) => set(({ lines }) => ({ lines: lines.filter((l) => !same(l, id)) })),
-      clear: () => set({ lines: [] }),
+      clear: () => set({ lines: [], gift: null }),
       openDrawer: () => set({ drawerOpen: true }),
       closeDrawer: () => set({ drawerOpen: false }),
     }),
@@ -69,10 +74,10 @@ export const useCart = create<CartState>()(
       version: 1,
       // Se lee del teléfono después de montar (StoreHydrator), para no chocar con el HTML del servidor
       skipHydration: true,
-      partialize: ({ lines }) => ({ lines }),
+      partialize: ({ lines, gift }) => ({ lines, gift }),
       // Al cargar, descarta camisas que ya no existen y ajusta al stock actual
       merge: (persisted, current) => {
-        const saved = (persisted as { lines?: CartLine[] } | undefined)?.lines ?? [];
+        const { lines: saved = [], gift = null } = (persisted as { lines?: CartLine[]; gift?: string | null } | undefined) ?? {};
         const lines: CartLine[] = [];
         for (const entry of saved) {
           // Camisas que ahora tienen versiones: lo guardado antes pasa a la primera (Fanático)
@@ -83,7 +88,8 @@ export const useCart = create<CartState>()(
           const qty = Math.min(l.qty, lineMax(lines, l));
           if (qty > 0) lines.push({ ...l, qty });
         }
-        return { ...current, lines };
+        // La gorra de regalo se conserva solo si sigue existiendo
+        return { ...current, lines, gift: gift && getProduct(gift)?.category === "gorra" ? gift : null };
       },
     },
   ),

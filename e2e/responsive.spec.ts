@@ -81,7 +81,7 @@ test("La barra fija de compra aparece en celular al bajar", async ({ page }, inf
     await expect(bar).toHaveAttribute("data-visible", "true", { timeout: 500 });
   }).toPass();
   // No debe tapar el botón de WhatsApp flotante
-  const wa = page.locator("a[href*='wa.me']").last();
+  const wa = page.locator("a[href*='api.whatsapp.com']").last();
   if (await wa.isVisible()) {
     const [a, b] = await Promise.all([bar.boundingBox(), wa.boundingBox()]);
     const overlap = a && b && b.y + b.height > a.y && b.x + b.width > a.x && b.x < a.x + a.width;

@@ -34,7 +34,10 @@ export async function horizontalOverflow(page: Page) {
 /** Vacía el carrito y el checkout guardados. */
 export async function resetStorage(page: Page) {
   await page.goto("/");
-  await page.evaluate(() => localStorage.clear());
+  await page.evaluate(() => {
+    localStorage.clear();
+    localStorage.setItem("jw-popup-gorra-gratis", "1");
+  });
 }
 
 /** Abre la ficha y espera a que el botón de compra esté listo. */

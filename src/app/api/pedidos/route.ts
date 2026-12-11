@@ -1,6 +1,9 @@
 import { db, ENV } from "@/lib/db";
 import { isOnSale } from "@/data/products";
 import { countOf, resolveLines } from "@/lib/cart";
+import { giftsGiven } from "@/lib/giftCount";
+import { GIFT_CAP } from "@/lib/giftCap";
+import { giftFor } from "@/lib/order";
 import { parsePayload } from "@/lib/orderRecord";
 import { totalsOf } from "@/lib/pricing";
 
@@ -23,10 +26,16 @@ export async function POST(request: Request) {
     personalizacion: l.custom ? [l.custom.name, l.custom.number].filter(Boolean).join(" ") : null,
     precio: l.unitPrice,
   }));
+  // Gorra gratis: solo si el pedido llega al mínimo y todavía quedan de las 30
+  const gift = giftFor(
+    lines.map((l) => ({ slug: l.product.slug, qty: l.qty, unitPrice: l.unitPrice, version: l.version })),
+    payload.gift,
+  );
+  const gorraGratis = gift && (await giftsGiven()) < GIFT_CAP.limit ? gift.name : null;
 
   await db(
-    `INSERT INTO pedidos (id, entorno, entrega, punto_pickup, departamento, ciudad, unidades, subtotal, descuento, envio, total, lineas, promos)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12::jsonb, $13::jsonb)
+    `INSERT INTO pedidos (id, entorno, entrega, punto_pickup, departamento, ciudad, unidades, subtotal, descuento, envio, total, lineas, promos, gorra_gratis)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12::jsonb, $13::jsonb, $14)
      ON CONFLICT (id) DO NOTHING`,
     [
       payload.id,
@@ -43,6 +52,7 @@ export async function POST(request: Request) {
       JSON.stringify(saved),
       // Qué promos se aplicaron y cuánto descontó cada una (p. ej. "3 más 1 gratis")
       JSON.stringify(totals.discounts.map((d) => ({ nombre: d.label, monto: d.amount }))),
+      gorraGratis,
     ],
   );
   return new Response(null, { status: 204 });
