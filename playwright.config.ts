@@ -13,6 +13,8 @@ export default defineConfig({
     locale: "es-HN",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
+    // El pop-up de la gorra gratis ya se "vio": no tapa las demás pruebas (tiene la suya en promos.spec.ts)
+    storageState: { cookies: [], origins: [{ origin: `http://localhost:${PORT}`, localStorage: [{ name: "jw-popup-gorra-gratis", value: "1" }] }] },
   },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },

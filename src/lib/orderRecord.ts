@@ -14,12 +14,15 @@ export type OrderPayload = {
   delivery: Delivery;
   department?: string;
   city?: string;
+  /** Gorra de regalo elegida (slug); el servidor revisa que el pedido llegue al mínimo. */
+  gift?: string;
 };
 
 export const toPayload = (order: Order): OrderPayload => ({
   id: order.id,
   lines: order.lines.map(({ slug, size, qty, version, custom }) => ({ slug, size, qty, version, custom })),
   delivery: order.delivery,
+  ...(order.gift ? { gift: order.gift.slug } : {}),
   ...(order.delivery.mode === "envio" && order.address
     ? { department: order.address.department, city: order.address.city.trim() }
     : {}),
@@ -57,5 +60,6 @@ export function parsePayload(raw: unknown): OrderPayload | null {
 
   const department = DEPARTMENTS.includes(raw.department as never) ? (raw.department as string) : undefined;
   const city = typeof raw.city === "string" ? raw.city.trim().slice(0, 60) || undefined : undefined;
-  return { id: raw.id, lines, delivery, ...(delivery.mode === "envio" ? { department, city } : {}) };
+  const gift = typeof raw.gift === "string" && getProduct(raw.gift)?.category === "gorra" ? raw.gift : undefined;
+  return { id: raw.id, lines, delivery, ...(gift ? { gift } : {}), ...(delivery.mode === "envio" ? { department, city } : {}) };
 }

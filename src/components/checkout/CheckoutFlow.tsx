@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { DeliveryPicker } from "@/components/cart/DeliveryPicker";
+import { GiftCapPicker, useGiftActive } from "@/components/cart/GiftCapPicker";
+import { getProduct } from "@/data/products";
 import { resolveLines } from "@/lib/cart";
 import { toOrderLines } from "@/lib/order";
 import { totalsOf } from "@/lib/pricing";
@@ -22,6 +24,10 @@ export function CheckoutFlow() {
   const rawLines = useCart((s) => s.lines);
   const lines = useMemo(() => resolveLines(rawLines), [rawLines]);
   const delivery = useCheckout((s) => s.delivery);
+  const giftSlug = useCart((s) => s.gift);
+  const totals = totalsOf(lines, delivery);
+  const giftActive = useGiftActive(totals);
+  const giftCap = giftActive && giftSlug ? getProduct(giftSlug) : undefined;
 
   if (!cartReady || !checkoutReady) return <div className="min-h-[50dvh]" aria-busy />;
 
@@ -41,8 +47,16 @@ export function CheckoutFlow() {
   return (
     <div className="max-w-xl">
       <DeliveryPicker />
+      <div className="mt-6">
+        <GiftCapPicker totals={totals} />
+      </div>
       <section aria-label="Resumen del pedido" className="mt-6 border border-line bg-ink-2 p-5 md:p-6">
-        <OrderSummary lines={orderLines} totals={totalsOf(orderLines, delivery)} delivery={delivery} />
+        <OrderSummary
+          lines={orderLines}
+          totals={totals}
+          delivery={delivery}
+          gift={giftCap ? { slug: giftCap.slug, name: giftCap.name } : undefined}
+        />
       </section>
       <SendOrderButton className="mt-6" />
       <p className="mt-3 text-sm text-muted">{SEND_ORDER_NOTE}</p>

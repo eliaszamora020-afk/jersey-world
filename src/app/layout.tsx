@@ -11,6 +11,7 @@ import { VisitTracker } from "@/components/VisitTracker";
 import { Analytics } from "@vercel/analytics/next";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { Intro } from "@/components/intro/Intro";
+import { GiftPopup } from "@/components/promos/GiftPopup";
 import "./globals.css";
 
 // Títulos, precios y botones: La Liga 26/27 (befonts.com, uso comercial permitido; ver fonts/).
@@ -66,6 +67,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Footer />
         <WhatsAppButton />
         <CartDrawer />
+        <GiftPopup />
         <StoreHydrator />
         <VisitTracker />
         {/* El script de Analytics solo existe en Vercel (fuera de ahí da 404) */}

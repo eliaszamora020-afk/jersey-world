@@ -11,10 +11,13 @@ type CheckoutState = {
   address: Address;
   /** Se intentó mandar el pedido sin completar la dirección: se marcan los campos. */
   addressError: boolean;
+  /** Llegó a la gorra gratis y quiso mandar el pedido sin elegirla: se marca el selector. */
+  giftError: boolean;
   lastOrder: Order | null;
   setDelivery: (delivery: Delivery) => void;
   setAddress: (address: Address) => void;
   setAddressError: (on: boolean) => void;
+  setGiftError: (on: boolean) => void;
   setLastOrder: (order: Order) => void;
 };
 
@@ -24,10 +27,12 @@ export const useCheckout = create<CheckoutState>()(
       delivery: DEFAULT_DELIVERY,
       address: EMPTY_ADDRESS,
       addressError: false,
+      giftError: false,
       lastOrder: null,
       setDelivery: (delivery) => set({ delivery, addressError: false }),
       setAddress: (address) => set({ address, addressError: false }),
       setAddressError: (addressError) => set({ addressError }),
+      setGiftError: (giftError) => set({ giftError }),
       setLastOrder: (lastOrder) => set({ lastOrder }),
     }),
     {

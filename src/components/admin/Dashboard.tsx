@@ -47,6 +47,15 @@ export function Dashboard({ report: r, period }: { report: SalesReport; period: 
         <Kpi label="Productos vendidos" value={r.camisas.toLocaleString("es-HN")} note="Unidades pagadas" />
       </section>
 
+      <p className="mt-4 flex flex-wrap items-baseline gap-x-2 border border-gold/40 bg-gold/5 px-4 py-3 text-sm">
+        <span className="font-display font-black uppercase tracking-wide text-gold">Gorra gratis</span>
+        <span>
+          {r.gorrasGratis.dadas} de {r.gorrasGratis.limite} pedidas ·{" "}
+          <strong>{Math.max(0, r.gorrasGratis.limite - r.gorrasGratis.dadas)} disponibles</strong>
+        </span>
+        <span className="text-muted">(los pedidos cancelados devuelven la gorra al conteo)</span>
+      </p>
+
       <section aria-labelledby="diario-titulo" className="mt-10">
         <h2 id="diario-titulo" className="font-display text-2xl font-black uppercase">Visitantes y pedidos por día</h2>
         <DailyChart days={r.daily} />

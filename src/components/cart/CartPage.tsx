@@ -10,13 +10,19 @@ import { useCheckout } from "@/store/checkout";
 import { useCartReady } from "@/store/hydration";
 import { CartLines } from "./CartLines";
 import { DeliveryPicker } from "./DeliveryPicker";
+import { GiftCapPicker, useGiftActive } from "./GiftCapPicker";
 import { TotalsList } from "./TotalsList";
+import { getProduct } from "@/data/products";
 
 export function CartPage() {
   const ready = useCartReady();
   const rawLines = useCart((s) => s.lines);
   const lines = useMemo(() => resolveLines(rawLines), [rawLines]);
   const delivery = useCheckout((s) => s.delivery);
+  const giftSlug = useCart((s) => s.gift);
+  const totals = totalsOf(lines, delivery);
+  const giftActive = useGiftActive(totals);
+  const gift = giftActive && giftSlug ? getProduct(giftSlug)?.name : undefined;
 
   if (!ready) return <div className="min-h-[50dvh]" aria-busy />;
 
@@ -34,12 +40,13 @@ export function CartPage() {
     );
   }
 
-  const totals = totalsOf(lines, delivery);
-
   return (
     <div className="grid gap-10 md:grid-cols-[1fr_380px] md:gap-14">
-      <section aria-label="Productos en tu carrito">
+      <section aria-label="Productos en tu carrito" className="min-w-0">
         <CartLines lines={lines} />
+        <div className="mt-6">
+          <GiftCapPicker totals={totals} />
+        </div>
       </section>
 
       <aside className="h-fit border border-line bg-ink-2 p-6 md:sticky md:top-28">
@@ -48,7 +55,7 @@ export function CartPage() {
           <DeliveryPicker />
         </div>
         <div className="mt-6">
-          <TotalsList totals={totals} delivery={delivery} />
+          <TotalsList totals={totals} delivery={delivery} gift={gift} />
         </div>
         <SendOrderButton className="mt-6" />
         <p className="mt-2 text-xs text-muted">{SEND_ORDER_NOTE}</p>

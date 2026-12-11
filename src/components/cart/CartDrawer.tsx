@@ -10,7 +10,9 @@ import { useCart } from "@/store/cart";
 import { useCheckout } from "@/store/checkout";
 import { CartLines } from "./CartLines";
 import { DeliveryPicker } from "./DeliveryPicker";
+import { GiftCapPicker, useGiftActive } from "./GiftCapPicker";
 import { TotalsList } from "./TotalsList";
+import { getProduct } from "@/data/products";
 
 /** Cajón del carrito: lateral en desktop, desde abajo en celular. */
 export function CartDrawer() {
@@ -21,6 +23,9 @@ export function CartDrawer() {
   const lines = useMemo(() => resolveLines(rawLines), [rawLines]);
   const delivery = useCheckout((s) => s.delivery);
   const totals = totalsOf(lines, delivery);
+  const giftSlug = useCart((s) => s.gift);
+  const giftActive = useGiftActive(totals);
+  const gift = giftActive && giftSlug ? getProduct(giftSlug)?.name : undefined;
   const count = countOf(rawLines);
 
   useEffect(() => {
@@ -63,11 +68,14 @@ export function CartDrawer() {
           <>
             <div className="flex-1 overflow-y-auto overscroll-contain px-5">
               <CartLines lines={lines} onNavigate={close} />
+              <div className="pb-5">
+                <GiftCapPicker totals={totals} />
+              </div>
               {/* Entrega y desglose se desplazan con las camisas: abajo queda fijo solo el total */}
               <div className="border-t border-line py-5">
                 <DeliveryPicker />
                 <div className="mt-5">
-                  <TotalsList totals={totals} delivery={delivery} showTotal={false} />
+                  <TotalsList totals={totals} delivery={delivery} showTotal={false} gift={gift} />
                 </div>
               </div>
             </div>
